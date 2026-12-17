@@ -85,7 +85,7 @@ const ITENS=[
  {mat:'Jogos da turma',nome:'Quiz-batalha da sala',href:'',anos:[2,3,4],st:'breve',txt:'Professor projeta, alunos entram pelo celular e disputam.'}
 ];
 const MATS=[...new Set(ITENS.map(i=>i.mat))];
-let ano=0,status='todos',base=N.ler('painel-base','');
+let ano=(N.perfil()&&N.faixa(N.perfil().serie))||0,status='todos',base=N.ler('painel-base','https://alexjunhuh.github.io/theo-midia/nakemi/');
 const PUB=/github\.io$|githack\.com$|nakemi/.test(location.hostname);if(PUB)base='';
 
 function resumo(){
