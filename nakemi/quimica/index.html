@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tabela periódica — Nakemi</title>
+<meta name="claude:search" content="Jogo da tabela periódica: achar o elemento na tabela, escolher o símbolo certo ou dizer a família do elemento destacado, com níveis dos 20 primeiros, dos mais famosos ou de todos os 118.">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum.css">
+<style>
+.scroll{overflow-x:auto;padding-bottom:6px}
+#tab{display:grid;grid-template-columns:repeat(18,minmax(34px,1fr));gap:2px;min-width:640px;font-family:system-ui,sans-serif}
+#tab div{aspect-ratio:1;border:1px solid var(--ink);border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;cursor:pointer;font-size:clamp(11px,1.6vw,16px);background:var(--card)}
+#tab div small{font-size:.6em;opacity:.7}
+#tab div.vazio{border:0;background:none;cursor:default}
+#tab div.alvo{outline:4px solid var(--pen);z-index:1}#tab div.certo{background:var(--ok)!important;color:#fff}#tab div.errado{background:var(--pen)!important;color:#fff}
+.f-alc{background:light-dark(#ffd6d6,#4a2626)!important}.f-alt{background:light-dark(#ffe9c7,#4a3a20)!important}.f-tra{background:light-dark(#fff6bf,#403a17)!important}.f-rep{background:light-dark(#dfe7f2,#2a3448)!important}.f-sem{background:light-dark(#d4f0df,#1f3b2e)!important}.f-nao{background:light-dark(#cdeaff,#18324a)!important}.f-hal{background:light-dark(#e6dcff,#2e2550)!important}.f-gas{background:light-dark(#f7d6f0,#46213e)!important}.f-lan{background:light-dark(#ffe0c9,#4a2f1f)!important}.f-act{background:light-dark(#f5d7c4,#43281d)!important}
+#pergunta{font-size:clamp(24px,5.5vw,34px);text-align:center;margin:8px 0;line-height:1.2}
+.status{display:flex;justify-content:space-between;font-size:22px}
+.nivel button[aria-pressed=true]{background:var(--sun)}
+.legenda{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:15px;margin-top:6px}.legenda span{display:inline-flex;align-items:center;gap:4px}.legenda i{width:14px;height:14px;border:1px solid var(--ink);display:inline-block}
+</style>
+</head>
+<body>
+<main>
+<div class="topo"><a href="../index.html">← Biblioteca</a><h1>Tabela periódica</h1></div>
+<section id="menu">
+  <p>Quais elementos?</p>
+  <div class="linha nivel" id="nivel"><button data-n="20" aria-pressed="true">Os 20 primeiros</button><button data-n="fam" aria-pressed="false">Os mais famosos</button><button data-n="118" aria-pressed="false">Todos os 118</button></div>
+  <p>Desafio:</p>
+  <div class="linha"><button class="prim" data-m="achar">Ache na tabela</button><button class="prim" data-m="simbolo">Qual é o símbolo?</button><button class="prim" data-m="familia">Qual é a família?</button></div>
+</section>
+<section id="jogo" class="hide">
+  <div class="status"><span id="rod"></span><b id="pts"></b></div>
+  <p id="pergunta"></p>
+  <div class="opcoes hide" id="ops"></div>
+</section>
+<section id="fim" class="hide">
+  <div class="carimbo" id="carimbo"></div><h2 id="fTit" style="font-size:38px;margin:10px 0"></h2>
+  <div class="linha"><button class="prim" id="denovo">Jogar de novo</button><button id="voltar">Outro desafio</button></div>
+</section>
+<div class="scroll"><div id="tab" aria-label="Tabela periódica"></div></div>
+<div class="legenda" id="leg"></div>
+</main>
+<script src="../comum.js"></script>
+<script>
+{
+const {$,shuf,esc}=N;
+const EL='H Hidrogênio|He Hélio|Li Lítio|Be Berílio|B Boro|C Carbono|N Nitrogênio|O Oxigênio|F Flúor|Ne Neônio|Na Sódio|Mg Magnésio|Al Alumínio|Si Silício|P Fósforo|S Enxofre|Cl Cloro|Ar Argônio|K Potássio|Ca Cálcio|Sc Escândio|Ti Titânio|V Vanádio|Cr Cromo|Mn Manganês|Fe Ferro|Co Cobalto|Ni Níquel|Cu Cobre|Zn Zinco|Ga Gálio|Ge Germânio|As Arsênio|Se Selênio|Br Bromo|Kr Criptônio|Rb Rubídio|Sr Estrôncio|Y Ítrio|Zr Zircônio|Nb Nióbio|Mo Molibdênio|Tc Tecnécio|Ru Rutênio|Rh Ródio|Pd Paládio|Ag Prata|Cd Cádmio|In Índio|Sn Estanho|Sb Antimônio|Te Telúrio|I Iodo|Xe Xenônio|Cs Césio|Ba Bário|La Lantânio|Ce Cério|Pr Praseodímio|Nd Neodímio|Pm Promécio|Sm Samário|Eu Európio|Gd Gadolínio|Tb Térbio|Dy Disprósio|Ho Hólmio|Er Érbio|Tm Túlio|Yb Itérbio|Lu Lutécio|Hf Háfnio|Ta Tântalo|W Tungstênio|Re Rênio|Os Ósmio|Ir Irídio|Pt Platina|Au Ouro|Hg Mercúrio|Tl Tálio|Pb Chumbo|Bi Bismuto|Po Polônio|At Astato|Rn Radônio|Fr Frâncio|Ra Rádio|Ac Actínio|Th Tório|Pa Protactínio|U Urânio|Np Netúnio|Pu Plutônio|Am Amerício|Cm Cúrio|Bk Berquélio|Cf Califórnio|Es Einstênio|Fm Férmio|Md Mendelévio|No Nobélio|Lr Laurêncio|Rf Rutherfórdio|Db Dúbnio|Sg Seabórgio|Bh Bóhrio|Hs Hássio|Mt Meitnério|Ds Darmstádio|Rg Roentgênio|Cn Copernício|Nh Nihônio|Fl Fleróvio|Mc Moscóvio|Lv Livermório|Ts Tenesso|Og Oganessônio'.split('|').map((s,i)=>{const [sym,...n]=s.split(' ');return{z:i+1,s:sym,n:n.join(' ')}});
+const FAM={alc:'Metal alcalino',alt:'Metal alcalinoterroso',tra:'Metal de transição',rep:'Outro metal',sem:'Semimetal',nao:'Não metal',hal:'Halogênio',gas:'Gás nobre',lan:'Lantanídeo',act:'Actinídeo'};
+const em=(z,l)=>l.includes(z);
+function familia(z){if(em(z,[3,11,19,37,55,87]))return'alc';if(em(z,[4,12,20,38,56,88]))return'alt';if(z>=57&&z<=71)return'lan';if(z>=89&&z<=103)return'act';if(em(z,[9,17,35,53,85,117]))return'hal';if(em(z,[2,10,18,36,54,86,118]))return'gas';if(em(z,[5,14,32,33,51,52]))return'sem';if(em(z,[1,6,7,8,15,16,34]))return'nao';if(em(z,[13,31,49,50,81,82,83,84,113,114,115,116]))return'rep';return'tra'}
+function pos(z){/* [linha, coluna] */
+  if(z===1)return[1,1];if(z===2)return[1,18];
+  const P=[[3,10,2],[11,18,3]];for(const [a,b,p] of P)if(z>=a&&z<=b){const k=z-a;return[p,k<2?k+1:k+11]}
+  if(z<=36)return[4,z-18];if(z<=54)return[5,z-36];
+  if(z>=57&&z<=71)return[9,z-54];if(z>=89&&z<=103)return[10,z-86];
+  if(z<=86){if(z<=56)return[6,z-54];return[6,z-68]}
+  if(z<=88)return[7,z-86];return[7,z-100]}
+EL.forEach(e=>{e.f=familia(e.z);[e.r,e.c]=pos(e.z)});
+const FAMOSOS=[1,2,6,7,8,10,11,12,13,14,15,16,17,19,20,26,29,30,47,50,53,79,80,82,92];
+const cells=[];for(let r=1;r<=10;r++)for(let c=1;c<=18;c++){if(r===8)continue;const e=EL.find(x=>x.r===r&&x.c===c);cells.push(e?'<div class="f-'+e.f+'" data-z="'+e.z+'" title="'+esc(e.n)+'"><small>'+e.z+'</small><b>'+e.s+'</b></div>':'<div class="vazio"></div>')}
+$('tab').innerHTML=cells.join('');
+$('leg').innerHTML=Object.entries(FAM).map(([k,v])=>'<span><i class="f-'+k+'"></i>'+v+'</span>').join('');
+let nivel='20',J=null;const RODADAS=10;
+$('nivel').onclick=e=>{const b=e.target.closest('button');if(!b)return;nivel=b.dataset.n;for(const x of $('nivel').children)x.setAttribute('aria-pressed',x===b)};
+const universo=()=>nivel==='20'?EL.slice(0,20):nivel==='fam'?EL.filter(e=>FAMOSOS.includes(e.z)):EL;
+const cel=z=>$('tab').querySelector('[data-z="'+z+'"]');
+function limpa(){for(const d of $('tab').querySelectorAll('[data-z]'))d.classList.remove('alvo','certo','errado')}
+function comecar(m){J={m,ordem:shuf(universo()).slice(0,RODADAS),i:0,pts:0,tent:0,saiu:0};show('jogo');rodada()}
+function rodada(){if(J.i>=RODADAS)return fim();limpa();J.tent=0;const e=J.ordem[J.i];$('rod').textContent='Pergunta '+(J.i+1)+' de '+RODADAS;$('pts').textContent=J.pts+' pontos';
+  const ops=$('ops');ops.classList.add('hide');
+  if(J.m==='achar'){$('pergunta').textContent='Toque em: '+e.n;return}
+  cel(e.z).classList.add('alvo');cel(e.z).scrollIntoView({block:'nearest',inline:'center'});
+  let certa,lista;
+  if(J.m==='simbolo'){$('pergunta').textContent='Qual é o símbolo de '+e.n+'?';certa=e.s;lista=shuf(EL.filter(x=>x.s!==e.s&&x.s[0]===e.s[0]).concat(shuf(EL.filter(x=>x.s!==e.s)))).map(x=>x.s).filter((x,i,a)=>a.indexOf(x)===i).slice(0,3).concat(certa)}
+  else{$('pergunta').textContent='De que família é '+e.n+' ('+e.s+')?';certa=FAM[e.f];lista=shuf(Object.values(FAM).filter(x=>x!==certa)).slice(0,3).concat(certa)}
+  J.certa=certa;ops.innerHTML=shuf(lista).map(o=>'<button data-o="'+esc(o)+'">'+esc(o)+'</button>').join('');ops.classList.remove('hide')}
+function acertou(z){N.som('ok');if(J.tent===0)J.pts++;cel(z).classList.add('certo');J.i++;setTimeout(rodada,700)}
+$('tab').addEventListener('click',ev=>{const d=ev.target.closest('[data-z]');if(!d||!J||J.m!=='achar'||$('jogo').classList.contains('hide'))return;const alvo=J.ordem[J.i];
+  if(+d.dataset.z===alvo.z)return acertou(alvo.z);N.som('erro');J.tent++;d.classList.add('errado');$('pergunta').textContent='Esse é '+EL[+d.dataset.z-1].n+'. Procure: '+alvo.n+(J.tent>=2?' (está marcado em vermelho)':'');if(J.tent>=2)cel(alvo.z).classList.add('alvo');setTimeout(()=>d.classList.remove('errado'),800)});
+$('ops').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;if(b.dataset.o===J.certa){b.classList.add('certo');acertou(J.ordem[J.i].z)}else{N.som('erro');J.tent++;b.classList.add('errado')}});
+function fim(){limpa();const valeu=!J.saiu,rec=valeu&&N.recorde('quimica',J.m+':'+nivel,J.pts);N.jogou('quimica');$('carimbo').textContent=!valeu?'Não valeu':J.pts===RODADAS?'Perfeito!':rec?'Recorde!':'Bom treino!';$('fTit').textContent=J.pts+' de '+RODADAS+' de primeira';show('fim')}
+function show(id){for(const s of ['menu','jogo','fim'])$(s).classList.toggle('hide',s!==id)}
+N.vigia(()=>{if(J&&!$('jogo').classList.contains('hide'))J.saiu++});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)comecar(b.dataset.m)});
+$('denovo').onclick=()=>comecar(J.m);$('voltar').onclick=()=>show('menu');
+window.__jogo={get J(){return J},EL};
+}
+</script>
+</body>
+</html>
