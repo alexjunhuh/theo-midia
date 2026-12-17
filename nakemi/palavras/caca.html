@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caça-palavras — Nakemi</title>
+<meta name="claude:search" content="Caça-palavras por tema em português e inglês: escolher tema e nível, achar as palavras na grade tocando na primeira e na última letra, com tempo e recorde.">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum.css">
+<style>
+#grade{display:grid;gap:2px;max-width:560px;margin:8px auto;user-select:none;touch-action:none}
+#grade span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(16px,4.6vw,28px);border:1px solid var(--line);border-radius:6px;background:var(--card);cursor:pointer;text-transform:uppercase}
+#grade span.ini{background:var(--sun);border-color:var(--ink)}
+#grade span.ach{background:light-dark(#cfeedd,#1f3b2e);color:var(--ok)}
+#lista{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:22px}
+#lista span.ach{text-decoration:line-through;text-decoration-color:var(--pen);text-decoration-thickness:3px;color:var(--soft)}
+.temas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.temas button[aria-pressed=true],.nivel button[aria-pressed=true]{background:var(--sun)}
+.status{display:flex;justify-content:space-between;font-size:22px}
+</style>
+</head>
+<body>
+<main>
+<div class="topo"><a href="../index.html">← Biblioteca</a><h1>Caça-palavras</h1></div>
+<section id="menu">
+  <p>Tema:</p><div class="temas" id="temas"></div>
+  <p>Nível:</p><div class="linha nivel" id="nivel"><button data-n="1" aria-pressed="true">Fácil (→ ↓)</button><button data-n="2" aria-pressed="false">Médio (+ diagonal)</button><button data-n="3" aria-pressed="false">Difícil (+ de trás pra frente)</button></div>
+  <p><button class="prim" id="comecar">Começar ▶</button></p>
+  <p class="nota">Toque na primeira e na última letra da palavra (ou arraste o dedo).</p>
+</section>
+<section id="jogo" class="hide">
+  <div class="status"><span id="tema"></span><b id="tempo">0:00</b></div>
+  <div id="grade" aria-label="Grade de letras"></div>
+  <div id="lista"></div>
+</section>
+<section id="fim" class="hide">
+  <div class="carimbo" id="carimbo"></div>
+  <h2 id="fTit" style="font-size:38px;margin:10px 0"></h2><p id="fTxt"></p>
+  <div class="linha"><button class="prim" id="denovo">Outra grade</button><button id="voltar">Trocar tema</button></div>
+</section>
+</main>
+<script src="../comum.js"></script>
+<script src="palavras.js"></script>
+<script>
+{
+const {$,R,shuf,esc}=N;
+let tema=N.ler('caca-tema','Animais'),nivel=1,J=null,tm=null;
+$('temas').innerHTML=Object.keys(PALAVRAS).map(t=>'<button data-t="'+esc(t)+'" aria-pressed="'+(t===tema)+'">'+esc(t)+'</button>').join('');
+$('temas').onclick=e=>{const b=e.target.closest('button');if(!b)return;tema=b.dataset.t;N.gravar('caca-tema',tema);for(const x of $('temas').children)x.setAttribute('aria-pressed',x===b)};
+$('nivel').onclick=e=>{const b=e.target.closest('button');if(!b)return;nivel=+b.dataset.n;for(const x of $('nivel').children)x.setAttribute('aria-pressed',x===b)};
+function montar(){
+  const n=Math.min(window.innerWidth,window.innerHeight)>=600?12:10;
+  let dirs=[[0,1],[1,0]];if(nivel>=2)dirs.push([1,1]);if(nivel>=3)dirs=dirs.concat(dirs.map(([a,b])=>[-a,-b]));
+  for(let t=0;t<40;t++){
+    const g=Array.from({length:n},()=>Array(n).fill('')),pos=[];
+    const ws=shuf(PALAVRAS[tema]).map(w=>({orig:w,w:limpaPalavra(w)})).filter(o=>o.w.length<=n&&o.w.length>=3);
+    for(const o of ws){if(pos.length>=(n>=12?9:7))break;
+      for(let k=0;k<120;k++){const [dr,dc]=dirs[R(0,dirs.length-1)],L=o.w.length;
+        const r0=R(0,n-1),c0=R(0,n-1),r1=r0+dr*(L-1),c1=c0+dc*(L-1);if(r1<0||r1>=n||c1<0||c1>=n)continue;
+        let ok=true;for(let i=0;i<L;i++){const ch=g[r0+dr*i][c0+dc*i];if(ch&&ch!==o.w[i]){ok=false;break}}if(!ok)continue;
+        for(let i=0;i<L;i++)g[r0+dr*i][c0+dc*i]=o.w[i];pos.push({...o,r0,c0,r1,c1});break}}
+    if(pos.length>=Math.min(5,ws.length)){const AB='ABCDEFGHIJLMNOPRSTUV';for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(!g[r][c])g[r][c]=AB[R(0,AB.length-1)];return{n,g,pos}}
+  }
+}
+function comecar(){J=Object.assign(montar(),{ini:null,ach:[],t0:Date.now(),saiu:0});show('jogo');$('tema').textContent=tema;
+  $('grade').style.gridTemplateColumns='repeat('+J.n+',minmax(0,1fr))';
+  $('grade').innerHTML=J.g.map((row,r)=>row.map((ch,c)=>'<span data-r="'+r+'" data-c="'+c+'">'+ch+'</span>').join('')).join('');
+  lista();clearInterval(tm);tm=setInterval(()=>{const s=(Date.now()-J.t0)/1000;$('tempo').textContent=Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')},500)}
+function lista(){$('lista').innerHTML=J.pos.map((p,i)=>'<span class="'+(J.ach.includes(i)?'ach':'')+'">'+esc(p.orig.toUpperCase())+'</span>').join('')}
+const cel=(r,c)=>$('grade').querySelector('[data-r="'+r+'"][data-c="'+c+'"]');
+function tenta(a,b){const i=J.pos.findIndex((p,k)=>!J.ach.includes(k)&&((p.r0==a.r&&p.c0==a.c&&p.r1==b.r&&p.c1==b.c)||(p.r0==b.r&&p.c0==b.c&&p.r1==a.r&&p.c1==a.c)));
+  if(i<0){N.som('erro');return false}
+  const p=J.pos[i],L=p.w.length,dr=Math.sign(p.r1-p.r0),dc=Math.sign(p.c1-p.c0);for(let k=0;k<L;k++)cel(p.r0+dr*k,p.c0+dc*k).classList.add('ach');
+  J.ach.push(i);N.som('ok');lista();if(J.ach.length===J.pos.length)setTimeout(fim,500);return true}
+function marca(el){const p={r:+el.dataset.r,c:+el.dataset.c};
+  if(!J.ini){J.ini=p;el.classList.add('ini');return}
+  const a=J.ini;J.ini=null;cel(a.r,a.c).classList.remove('ini');if(a.r===p.r&&a.c===p.c)return;tenta(a,p)}
+let arr=null;
+$('grade').addEventListener('pointerdown',e=>{const el=e.target.closest('span');if(!el)return;arr={el,x:e.clientX,y:e.clientY}});
+$('grade').addEventListener('pointerup',e=>{if(!arr)return;const fimEl=document.elementFromPoint(e.clientX,e.clientY),el2=fimEl&&fimEl.closest&&fimEl.closest('#grade span');
+  if(el2&&el2!==arr.el&&Math.hypot(e.clientX-arr.x,e.clientY-arr.y)>12){if(J.ini){cel(J.ini.r,J.ini.c).classList.remove('ini');J.ini=null}const a={r:+arr.el.dataset.r,c:+arr.el.dataset.c};tenta(a,{r:+el2.dataset.r,c:+el2.dataset.c})}else marca(arr.el);arr=null});
+function fim(){clearInterval(tm);const s=Math.round((Date.now()-J.t0)/1000),pontos=Math.max(1,600-s),valeu=!J.saiu,rec=valeu&&N.recorde('caca',tema+':'+nivel,pontos);N.jogou('caca');
+  $('carimbo').textContent=!valeu?'Não valeu':rec?'Recorde!':'Achou tudo!';$('fTit').textContent=J.pos.length+' palavras em '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  $('fTxt').textContent=valeu?'Quanto mais rápido, mais pontos ('+pontos+').':'Você saiu da tela, então não conta para o recorde.';show('fim')}
+function show(id){for(const s of ['menu','jogo','fim'])$(s).classList.toggle('hide',s!==id)}
+N.vigia(()=>{if(J&&!$('jogo').classList.contains('hide'))J.saiu++});
+$('comecar').onclick=comecar;$('denovo').onclick=comecar;$('voltar').onclick=()=>show('menu');
+window.__jogo={get J(){return J},tenta};
+}
+</script>
+</body>
+</html>

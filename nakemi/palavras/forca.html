@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Forca — Nakemi</title>
+<meta name="claude:search" content="Jogo da forca para crianças, em versão de flor: cada letra errada derruba uma pétala. Temas em português e inglês, sequência de palavras acertadas e recorde.">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum.css">
+<style>
+#flor{display:block;width:180px;height:180px;margin:0 auto}
+#flor .p{fill:light-dark(#ffb3c9,#c2577a);stroke:var(--ink);stroke-width:2;transition:opacity .5s,transform .5s}
+#flor .p.caiu{opacity:0;transform:translateY(40px)}
+#palavra{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0;font-size:clamp(32px,9vw,48px)}
+#palavra span{min-width:.8em;border-bottom:4px solid var(--ink);text-align:center;color:var(--blue)}
+#palavra span.esp{border:0;min-width:.5em}
+#teclas{display:grid;grid-template-columns:repeat(auto-fit,minmax(44px,1fr));gap:6px;max-width:640px;margin:10px auto}
+#teclas button{min-height:52px;padding:0;font-size:24px}
+#teclas button.sim{background:var(--ok);border-color:var(--ok);color:#fff}#teclas button.nao{background:var(--line);color:var(--soft);border-color:var(--line)}
+.temas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.status{display:flex;justify-content:space-between;font-size:22px}
+</style>
+</head>
+<body>
+<main>
+<div class="topo"><a href="../index.html">← Biblioteca</a><h1>Forca</h1></div>
+<section id="menu"><p>Escolha um tema:</p><div class="temas" id="temas"></div><p class="nota" id="rec"></p></section>
+<section id="jogo" class="hide">
+  <div class="status"><span id="tema"></span><b id="seq"></b></div>
+  <svg id="flor" viewBox="0 0 180 180" aria-label="Flor: cada erro derruba uma pétala"></svg>
+  <div id="palavra" aria-live="polite"></div>
+  <p id="msg" style="text-align:center;min-height:30px"></p>
+  <div id="teclas"></div>
+  <p style="text-align:center"><button class="prim hide" id="prox">Próxima palavra ▶</button></p>
+</section>
+</main>
+<script src="../comum.js"></script>
+<script src="palavras.js"></script>
+<script>
+{
+const {$,pick,esc}=N;const PET=6;
+let tema=null,J=null;
+$('temas').innerHTML=Object.keys(PALAVRAS).map(t=>'<button class="prim" data-t="'+esc(t)+'">'+esc(t)+'</button>').join('');
+$('rec').textContent='Seu recorde: '+N.verRecorde('forca','seq')+' palavras seguidas.';
+function flor(){let h='<path d="M90 100 C 88 130, 92 150, 90 178" stroke="green" stroke-width="5" fill="none"/>';
+  for(let i=0;i<PET;i++){const a=i*360/PET;h+='<g transform="rotate('+a+' 90 80)"><ellipse class="p'+(i<J.err?' caiu':'')+'" cx="90" cy="45" rx="16" ry="30"/></g>'}
+  h+='<circle cx="90" cy="80" r="18" fill="#ffd43b" stroke="currentColor" stroke-width="2"/>';$('flor').innerHTML=h}
+function nova(){const w=pick(PALAVRAS[tema].filter(x=>x!==J.ult));J.ult=w;J.w=w;J.limpa=limpaPalavra(w);J.err=0;J.usadas=[];$('msg').textContent='Dica: '+tema;$('prox').classList.add('hide');desenha();flor()}
+function desenha(){let k=0;$('palavra').innerHTML=[...J.w].map(ch=>{if(ch===' ')return '<span class="esp"></span>';const L=limpaPalavra(ch);const vis=!L||J.usadas.includes(L)||J.fim;return '<span>'+(vis?esc(ch.toUpperCase()):'&nbsp;')+'</span>'}).join('');
+  $('teclas').innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(l=>'<button data-l="'+l+'" class="'+(J.usadas.includes(l)?(J.limpa.includes(l)?'sim':'nao'):'')+'"'+(J.usadas.includes(l)||J.fim?' disabled':'')+'>'+l+'</button>').join('');
+  $('seq').textContent='Seguidas: '+J.seq}
+function letra(l){if(!J||J.fim||J.usadas.includes(l))return;J.usadas.push(l);
+  if(J.limpa.includes(l))N.som('ok');else{N.som('erro');J.err++}
+  const ganhou=[...J.limpa].every(c=>J.usadas.includes(c)),perdeu=J.err>=PET;
+  if(ganhou||perdeu){J.fim=true;if(ganhou){J.seq++;$('msg').textContent='Muito bem! 🌼';N.recorde('forca','seq',J.seq)}else{$('msg').textContent='A palavra era '+J.w.toUpperCase()+'. A sequência recomeça.';J.seq=0}N.jogou('forca');$('prox').classList.remove('hide')}
+  desenha();flor()}
+$('temas').onclick=e=>{const b=e.target.closest('button');if(!b)return;tema=b.dataset.t;J={seq:0};$('tema').textContent=tema;$('menu').classList.add('hide');$('jogo').classList.remove('hide');nova()};
+$('teclas').onclick=e=>{const b=e.target.closest('button');if(b)letra(b.dataset.l)};
+document.addEventListener('keydown',e=>{const l=limpaPalavra(e.key);if(l.length===1)letra(l)});
+$('prox').onclick=()=>{J.fim=false;nova()};
+window.__jogo={get J(){return J},letra};
+}
+</script>
+</body>
+</html>
