@@ -49,6 +49,7 @@ const {$,esc}=N;
 /* ícones desenhados à mão (traço simples) */
 const I={
  degrau:'<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M8 70h16V54h16V38h16V22h16"/><circle cx="62" cy="12" r="6" fill="#d1281f" stroke="none"/></svg>',
+ relogio:'<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><circle cx="40" cy="40" r="30"/><path d="M40 40V22M40 40l12 8"/><circle cx="40" cy="40" r="3" fill="#d1281f" stroke="none"/></svg>',
  tabuada:'<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><circle cx="40" cy="44" r="28"/><path d="M40 44V26M40 44l12 8M34 10h12"/><path d="M14 20l-6-6M66 20l6-6" /></svg>',
  mapa:'<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"><path d="M20 14l18 4 10-6 14 10 6 16-8 16-14 12-10 4-8-12 2-12-14-10z"/><circle cx="46" cy="42" r="4" fill="#d1281f" stroke="none"/></svg>',
  caca:'<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3"><rect x="8" y="8" width="64" height="64" rx="6"/><path d="M8 29h64M8 50h64M29 8v64M50 8v64"/><path d="M14 18l52 0" stroke="#d1281f" stroke-width="6" stroke-linecap="round" opacity=".7"/></svg>',
@@ -62,6 +63,7 @@ const I={
 /* faixas de ano (BNCC): 1=1º–2º, 2=3º–5º, 3=6º–9º, 4=ensino médio */
 const J=[
  {id:'degrau',href:'degrau/index.html',nome:'Degrau',mat:'Matemática · Português · Inglês',anos:[1,2,3,4],txt:'Folhas curtas todo dia, no método de subir um degrau por vez. Sobe rápido quando está fácil e segura quando está difícil.',destaque:true},
+ {id:'relogio',href:'relogio/index.html',nome:'Relógio e Troco',mat:'Matemática',anos:[1,2],txt:'Leia as horas no relógio de ponteiros e dê o troco certo com notas e moedas.'},
  {id:'tabuada',href:'tabuada/index.html',nome:'Tabuada Turbo',mat:'Matemática',anos:[2,3],txt:'Quantas contas você acerta em 60 segundos? Ou jogue com 3 vidas.'},
  {id:'mapa',href:'mapa/index.html',nome:'Mapa do Brasil',mat:'Geografia',anos:[2,3],txt:'Estados, capitais, regiões e siglas no mapa.'},
  {id:'caca',href:'palavras/caca.html',nome:'Caça-palavras',mat:'Português · Inglês',anos:[1,2,3],txt:'Ache as palavras do tema na grade. Três níveis.'},
