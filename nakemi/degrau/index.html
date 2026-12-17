@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Degrau — Nakemi</title>
+<meta name="claude:search" content="Programa de matemática em folhas curtas, no estilo de método de folhas progressivas: o aluno resolve 10 contas por folha, só sobe de nível quando acerta quase tudo no tempo, e corrige os próprios erros no fim. Tem 20 níveis, da soma simples até equações, sequência de dias e um painel para os pais com relatório.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@600;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#16130e);--ink:light-dark(#231c12,#f6efe2);--soft:light-dark(#6b6151,#b9ad98);--sun:light-dark(#ffd43b,#e6b800);--sunbg:light-dark(#fff3c4,#2e2610);--red:light-dark(#e8432e,#ff6a54);--ok:light-dark(#1f8a4c,#4fd18a);--card:light-dark(#ffffff,#211c15);--line:light-dark(#eadfca,#3a3226)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:16px;min-height:48px}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--sun);color:#231c12;padding:14px max(16px,env(safe-area-inset-left)) 14px}
+header .in{max-width:860px;margin:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:30px}
+header small{font-weight:800;opacity:.75}
+#btnPais{margin-left:auto;background:#231c12;color:#fff;padding:0 16px;min-height:44px}
+main{max-width:860px;margin:auto;padding:16px}
+</style>
+<header><div class="in"><a href="../index.html" style="color:var(--blue);text-decoration:none;border:2px dashed var(--pencil);border-radius:10px;padding:4px 10px;font-size:18px">← Biblioteca</a><h1>Degrau</h1><small>um passo por dia: matemática, português e inglês</small><button id="btnPais">Área dos pais</button></div></header>
+
+<main>
+<style>
+#home .hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;align-items:center;margin:8px 0 18px}
+@media(max-width:640px){#home .hero{grid-template-columns:minmax(0,1fr)}}
+.stairs{display:flex;align-items:flex-end;gap:4px;height:190px;padding:10px;background:var(--sunbg);border-radius:20px}
+.stairs i{flex:1;border-radius:6px 6px 0 0;background:var(--line);position:relative}
+.stairs i.done{background:var(--ok)}.stairs i.now{background:var(--red)}
+.stairs i.now::after{content:"";position:absolute;left:50%;top:-22px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--red);box-shadow:0 -10px 0 -3px var(--red)}
+#home h2{font-size:40px}
+#lvlName{font-size:22px;font-weight:800;margin:6px 0 2px}
+#lvlEx{color:var(--soft)}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 12px}
+.pill b{display:block;font-size:24px;font-family:"Baloo 2",sans-serif;line-height:1}
+.dots{display:flex;gap:6px;margin-top:4px}.dots span{width:14px;height:14px;border-radius:50%;background:var(--line)}.dots span.on{background:var(--ok)}
+#btnStart{background:var(--red);color:#fff;font-size:22px;font-weight:800;padding:12px 28px;min-height:60px;width:100%;max-width:420px}
+.rule{color:var(--soft);font-size:15px;margin-top:10px}
+</style>
+<section id="home">
+  <div class="hero">
+    <div>
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <h2 id="lvlTitle">Nível 1</h2>
+      <div id="lvlName"></div>
+      <div id="lvlEx"></div>
+      <div class="pills">
+        <div class="pill">Hoje<b id="pHoje">0/2</b>folhas</div>
+        <div class="pill">Sequência<b id="pSeq">0</b>dias</div>
+        <div class="pill">Para subir<div class="dots" id="pRun"></div></div>
+      </div>
+      <button id="btnStart">Fazer a folha ▶</button>
+      <p id="testeBox"><button class="sec" id="btnTeste" style="padding:0 16px">Teste de nivelamento (uns 5 minutos)</button></p>
+      <p class="rule">Como sobe: <b>10 certas e rápido</b> = sobe na hora. <b>9 ou 10 no tempo</b> = conta uma folha boa (3 boas sobem). <b>Errou bastante</b> = fica no degrau e treina as contas que errou; se ficar difícil demais, volta um degrau. Sair da tela no meio = a folha não vale.</p>
+    </div>
+    <div class="stairs" id="stairs" aria-label="Escada dos 20 níveis"></div>
+  </div>
+</section>
+
+<style>
+#folha .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#folha .top b{font-family:"Baloo 2",sans-serif;font-size:24px}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}.bar i{display:block;height:100%;background:var(--ok);width:0}
+#timer.late{color:var(--red)}
+.qcard{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:20px;text-align:center}
+#qText{font-size:clamp(40px,11vw,68px)}
+#qHint{color:var(--soft);min-height:24px}
+#ans{font-family:"Baloo 2",sans-serif;font-size:44px;min-height:66px;margin:6px auto 0;max-width:300px;border-bottom:4px solid var(--sun)}
+#warn{background:var(--red);color:#fff;border-radius:14px;padding:10px 14px;margin-bottom:10px;font-weight:800}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px;max-width:460px;margin-inline:auto}
+.pad button{background:var(--card);border:2px solid var(--line);color:var(--ink);font-size:26px;font-weight:800;min-height:58px}
+.pad .ok{background:var(--ok);color:#fff;border-color:transparent;grid-row:span 2}
+.pad .del{background:var(--sunbg)}
+</style>
+<section id="folha" class="hide">
+  <div id="warn" class="hide"></div>
+  <div class="top"><span id="fTitle"></span><b id="timer">0:00</b><button class="sec" id="btnModo" style="min-height:40px;padding:0 12px;font-size:17px">⌨️ Teclado</button><button class="sec" id="btnRas" style="min-height:40px;padding:0 12px;font-size:17px">✏️ Rascunho</button><button class="sec" id="btnSair" style="min-height:40px;padding:0 12px;font-size:17px">Sair</button></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div class="qcard">
+    <div id="qNum" style="font-weight:800;color:var(--soft)"></div>
+    <div id="texto" class="hide"></div>
+    <div class="big" id="qText"></div>
+    <div id="armada" class="hide" aria-label="Conta armada"></div>
+    <div id="qHint"></div>
+    <div id="ans" aria-live="polite"></div>
+  </div>
+  <div id="rasBox" class="hide"><canvas id="ras" aria-label="Rascunho: escreva com o dedo"></canvas><div class="rasbar"><span>Rascunho: faça a conta com o dedo</span><button class="sec" id="rasLimpar">Limpar</button></div></div>
+  <div id="opcoes" class="hide"></div>
+  <div id="monta" class="hide"><div id="montaRes" aria-live="polite"></div><div id="montaPool"></div><div class="escbar"><span></span><button class="sec" id="montaDel" aria-label="Tirar a última">⌫</button><button class="prim" id="montaOk">OK</button></div></div>
+  <div id="txtBox" class="hide"><input id="txt" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Sua resposta"><button class="prim" id="txtOk">OK</button></div>
+  <div id="escBox"><canvas id="esc" aria-label="Escreva o número com o dedo ou a caneta"></canvas>
+    <div class="escbar"><span id="escMsg">Escreva um número aqui</span><span id="escAlt"></span><span id="escExtra"></span><button class="sec" id="escDel" aria-label="Apagar">⌫</button><button class="prim" id="escOk">OK</button></div></div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<style>
+#result h2{font-size:38px;margin:6px 0}
+.score{font-size:20px;margin-bottom:12px}
+.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+@media(max-width:480px){.sheet{grid-template-columns:minmax(0,1fr)}}
+.sheet div{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;gap:8px}
+.sheet .x{border-color:var(--red)}.sheet .v{border-color:var(--ok)}
+.sheet em{font-style:normal;font-weight:800}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+.acts button{padding:0 20px;font-weight:800}
+.prim{background:var(--red);color:#fff}.sec{background:var(--card);border:2px solid var(--line)!important;color:var(--ink)}
+</style>
+<section id="result" class="hide">
+  <div class="stamp hide" id="stamp"></div><h2 id="rTitle"></h2>
+  <div class="score" id="rScore"></div>
+  <div class="sheet" id="rSheet"></div>
+  <div class="acts"><button class="prim" id="btnFix">Corrigir os erros</button><button class="prim" id="btnNext">Próxima folha</button><button class="sec" id="btnHome">Voltar</button></div>
+</section>
+
+<style>
+#pais h2{font-size:34px;margin:8px 0 4px}
+.gate{background:var(--sunbg);border-radius:18px;padding:16px;max-width:460px}
+.gate input,select{max-width:100%;font:inherit;font-size:20px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+@media(max-width:600px){.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi div{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px}
+.kpi b{display:block;font-family:"Baloo 2",sans-serif;font-size:30px;line-height:1}
+.days{display:flex;align-items:flex-end;gap:4px;height:120px;border-bottom:2px solid var(--line);margin:10px 0 4px}
+.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--soft)}
+.days i{display:block;width:100%;background:var(--sun);border-radius:5px 5px 0 0}
+.rows div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) 70px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.rows .track{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.rows .track i{display:block;height:100%;background:var(--ok)}
+.note{color:var(--soft);font-size:14px}
+#confirm{background:var(--sunbg);border-radius:14px;padding:12px;margin-top:10px}
+</style>
+<section id="pais" class="hide">
+  <h2>Área dos pais</h2>
+  <div class="gate" id="gate">
+    <p>Para entrar, responda: <b id="gQ"></b></p>
+    <input id="gA" inputmode="numeric" autocomplete="off" aria-label="Resposta da conta dos pais"> <button class="prim" id="gGo" style="padding:0 18px">Entrar</button>
+    <p class="note" id="gMsg"></p>
+  </div>
+  <div id="rep" class="hide">
+    <div class="kpi">
+      <div>Degrau atual<b id="kLvl"></b></div>
+      <div>Folhas (14 dias)<b id="kFol"></b></div>
+      <div>Acerto médio<b id="kAc"></b></div>
+      <div>Saiu da tela<b id="kSaiu"></b></div>
+    </div>
+    <h3>Folhas por dia (últimos 14 dias)</h3>
+    <div class="days" id="kDays"></div>
+    <p class="note">Meta: 2 folhas por dia. A sequência conta os dias seguidos com a meta cumprida.</p>
+    <h3>Acerto por nível</h3>
+    <div class="rows" id="kRows"></div>
+    <h3>Onde mais errou</h3>
+    <p id="kErr"></p>
+    <h3>Ajustes</h3>
+    <p><label>Mudar o degrau do aluno: <select id="selLvl"></select></label></p>
+    <p><button class="sec" id="btnReset" style="padding:0 16px">Apagar todo o progresso</button></p>
+    <div id="confirm" class="hide">Isso apaga níveis, histórico e sequência deste aparelho. <button class="prim" id="btnResetOk" style="padding:0 16px">Apagar</button> <button class="sec" id="btnResetNo" style="padding:0 16px">Cancelar</button></div>
+    <p class="note">Protótipo: o progresso fica salvo só neste aparelho e neste navegador.</p>
+  </div>
+  <p><button class="sec" id="btnPaisBack" style="padding:0 18px">Voltar</button></p>
+</section>
+</main>
+
+<style>
+:root{--paper:light-dark(#fdfcf7,#1c2230);--rule:light-dark(#c9dcf0,#2e3a52);--margin:light-dark(#f2a3a3,#7a3a42);--pencil:light-dark(#3b3b45,#dfe3ee);--pen:light-dark(#d1281f,#ff6b5e);--blue:light-dark(#1f4fbf,#7fa6ff);--ink:var(--pencil);--soft:light-dark(#7a7a86,#9aa3b8);--line:light-dark(#c9cbd3,#3b465f);--card:transparent}
+body{background-color:var(--paper);background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px);background-position:0 10px;font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE","Marker Felt",cursive;font-size:20px;line-height:32px}
+body::before{content:"";position:fixed;top:0;bottom:0;left:max(10px,calc(50% - 470px));width:2px;background:var(--margin);pointer-events:none}
+h1,h2,.big,#lvlName,.pill b,.kpi b,#ans,#qText,.pad button,#folha .top b,#timer{font-family:"Patrick Hand","Comic Sans MS","Chalkboard SE",cursive}
+header{background:transparent;color:var(--pencil);border-bottom:2px solid var(--rule);padding-top:18px}
+header h1{font-size:44px;line-height:1;letter-spacing:.5px}
+header h1::after{content:"";display:block;height:6px;margin-top:-4px;background:light-dark(#ffe066,#8a7310);opacity:.7;border-radius:4px;transform:rotate(-1.5deg)}
+header small{order:3;flex-basis:100%;margin-top:-6px;font-family:Caveat,"Comic Sans MS",cursive;font-size:22px;color:var(--blue);opacity:1}
+#btnPais{min-height:40px;font-size:16px!important;padding:0 12px;background:transparent;color:var(--pencil);border:2px dashed var(--pencil);font-family:"Patrick Hand",cursive;font-size:18px;border-radius:10px}
+main{padding-left:max(28px,4vw)}
+#home h2{font-size:46px;line-height:1.1}
+#lvlName{font-size:28px;color:var(--blue);line-height:1.2}
+.pill{background:light-dark(#fff3a8,#3d3515);border:0;border-radius:2px;box-shadow:0 3px 0 rgba(0,0,0,.12);transform:rotate(-1.5deg);line-height:1.2}
+.pill:nth-child(2){transform:rotate(1.2deg);background:light-dark(#d9f2ff,#173246)}.pill:nth-child(3){transform:rotate(-.6deg);background:light-dark(#ffe0ec,#40202c)}
+.pill b{font-size:34px}
+.dots span{border:2px solid var(--pencil);background:transparent;width:18px;height:18px}.dots span.on{background:var(--pen);border-color:var(--pen)}
+#btnStart{background:var(--blue);font-family:"Patrick Hand",cursive;font-size:28px;border-radius:12px 18px 10px 16px;box-shadow:3px 4px 0 var(--pencil)}
+.rule{font-size:18px;line-height:28px}
+.stairs{background:transparent;border:2px solid var(--pencil);border-radius:6px 14px 8px 12px;height:210px}
+.stairs{gap:1px!important;overflow:hidden}.stairs i{background:transparent;border:1px solid var(--line);border-bottom:0;border-radius:1px}
+.stairs i.done{background:repeating-linear-gradient(45deg,var(--blue) 0 3px,transparent 3px 7px);border-color:var(--blue)}
+.stairs i.now{background:var(--pen);border-color:var(--pen)}
+.stairs i.now::after{background:none;box-shadow:none;content:"você";font-family:Caveat,cursive;font-size:22px;color:var(--pen);width:auto;height:auto;left:50%;top:-30px;transform:translateX(-50%);margin:0;white-space:nowrap}
+.qcard{background:transparent;border:0;padding:8px 0}
+#qText{font-size:clamp(48px,13vw,80px);line-height:1.1}
+body.foco header{display:none}body.foco main{padding-top:6px}
+#folha .top{margin-bottom:4px}#folha .bar{margin-bottom:4px}.pad{margin-top:8px}
+#qNum{font-family:Caveat,cursive;font-size:24px;color:var(--blue)!important}
+#ans{border-bottom:3px dashed var(--pencil);font-size:52px;min-height:64px;line-height:64px;color:var(--blue)}
+.bar{background:transparent;border:2px solid var(--pencil);height:14px;border-radius:3px}.bar i{background:repeating-linear-gradient(45deg,var(--pen) 0 4px,transparent 4px 8px)}
+#timer{font-family:"Patrick Hand",cursive}#timer.late{color:var(--pen)}
+#warn{background:transparent;color:var(--pen);border:3px solid var(--pen);font-family:Caveat,cursive;font-size:24px;transform:rotate(-1deg)}
+.pad button{background:var(--paper);border:2px solid var(--pencil);border-radius:8px 12px 9px 11px;font-size:30px;color:var(--pencil);box-shadow:2px 3px 0 var(--line)}
+.pad .ok{background:var(--blue);color:#fff;border-color:var(--blue)}
+.pad .del{background:light-dark(#ffd6dc,#4a2630)}
+#result h2{font-size:44px}
+.sheet div{border:0;border-bottom:2px solid var(--rule);border-radius:0;padding:4px 6px;font-size:26px;line-height:40px}
+.sheet .x,.sheet .v{border-color:var(--rule)}
+.sheet div span:last-child{font-family:Caveat,cursive;font-size:38px;color:var(--pen);font-weight:700}
+.sheet .x em{text-decoration:line-through;text-decoration-color:var(--pen);text-decoration-thickness:3px}
+.sheet em{font-weight:400;color:var(--blue)}
+.stamp{display:inline-block;max-width:80%;font-size:clamp(26px,7vw,40px)!important;transform-origin:left center;margin:10px 0 4px;padding:6px 18px;border:4px double var(--pen);color:var(--pen);font-family:Caveat,cursive;font-size:40px;font-weight:700;line-height:1.1;border-radius:14px;transform:rotate(-7deg);opacity:.9;animation:carimbo .35s ease-out}
+@keyframes carimbo{from{transform:rotate(-7deg) scale(1.8);opacity:0}to{transform:rotate(-7deg) scale(1);opacity:.9}}
+.acts button,.sec,.prim{font-family:"Patrick Hand",cursive;font-size:22px;border-radius:10px 14px 9px 13px}
+.prim{background:var(--blue)}.sec{background:var(--paper)!important;border:2px solid var(--pencil)!important}
+.kpi div{background:light-dark(#fff3a8,#3d3515);border:0;border-radius:2px;box-shadow:0 3px 0 rgba(0,0,0,.12);line-height:1.2}
+.kpi b{font-size:38px}
+.days i{background:repeating-linear-gradient(45deg,var(--blue) 0 3px,transparent 3px 7px);border:2px solid var(--blue);border-bottom:0}
+.rows .track{background:transparent;border:2px solid var(--pencil)}.rows .track i{background:repeating-linear-gradient(45deg,var(--blue) 0 3px,transparent 3px 7px)}
+.gate{background:light-dark(#fff3a8,#3d3515);border-radius:2px;transform:rotate(-.5deg)}
+.gate input,select{font-family:"Patrick Hand",cursive;font-size:22px;background:var(--paper)}
+h3{font-family:Caveat,cursive;font-size:30px;color:var(--blue);margin:20px 0 4px;line-height:1.1}
+.note{font-size:17px;line-height:26px}
+#result{overflow-x:clip}.stamp{max-width:min(80%,300px)!important;white-space:normal!important;box-sizing:border-box}
+#armada{display:inline-grid;gap:2px 4px;margin:4px auto 0;font-family:"Patrick Hand","Comic Sans MS",cursive;font-size:44px;line-height:1}
+#armada .n{width:44px;height:52px;display:flex;align-items:center;justify-content:center}
+#armada .cr{width:44px;height:34px;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--pen);border:1.5px dotted var(--line);border-radius:6px;cursor:pointer}
+#armada .cr.sel{border-color:var(--pen);background:light-dark(#ffecec,#3a2024)}
+#armada .ln{grid-column:2/-1;border-top:3px solid var(--pencil);height:0;margin:2px 0}
+#armada .rs{width:44px;height:54px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);border-radius:8px;color:var(--blue);cursor:pointer}
+#armada .rs.sel{border:3px solid var(--blue);background:light-dark(#e8efff,#1d2a4a)}
+#escBox{margin-top:8px}#esc{display:block;width:100%;max-width:520px;height:190px;margin:auto;border:2px solid var(--pencil);border-radius:12px;background:light-dark(#fff,#151a26);touch-action:none}
+.escbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;max-width:520px;margin:6px auto 0}.escbar #escMsg{flex:1;font-size:18px;color:var(--soft)}
+.escbar button{min-height:46px;padding:0 16px;font-size:22px}.escbar .alt{background:light-dark(#fff3a8,#3d3515);border:2px solid var(--pencil);color:var(--ink)}
+@media(max-width:420px){#armada{font-size:36px}#armada .n,#armada .rs,#armada .cr{width:36px}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.tabs button{min-height:44px;padding:0 14px;font-family:"Patrick Hand","Comic Sans MS",cursive;font-size:20px;background:var(--paper);border:2px solid var(--line);color:var(--soft);border-radius:10px 14px 9px 13px}
+.tabs button[aria-selected=true]{border-color:var(--pencil);color:var(--ink);background:light-dark(#fff3a8,#3d3515)}
+#qText.longo{font-size:clamp(26px,6vw,38px);line-height:1.25}
+#texto{text-align:left;font-size:21px;line-height:32px;background:light-dark(#fff,#151a26);border:2px solid var(--line);border-radius:10px;padding:8px 14px;margin:6px 0 10px}
+#opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;max-width:640px;margin:10px auto 0}
+#opcoes button{min-height:60px;font-family:"Patrick Hand","Comic Sans MS",cursive;font-size:26px;background:var(--paper);border:2px solid var(--pencil);border-radius:10px 14px 9px 13px;color:var(--ink);box-shadow:2px 3px 0 var(--line);padding:6px 10px}
+#opcoes button:active{transform:translateY(2px)}
+#montaRes{min-height:64px;border-bottom:3px dashed var(--pencil);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:flex-end;padding:6px;max-width:640px;margin:6px auto}
+#montaPool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:640px;margin:10px auto}
+#monta .tile{min-height:52px;padding:0 14px;font-family:"Patrick Hand","Comic Sans MS",cursive;font-size:26px;background:light-dark(#fff3a8,#3d3515);border:2px solid var(--pencil);border-radius:8px;color:var(--ink)}
+#montaRes .tile{background:light-dark(#e8efff,#1d2a4a);color:var(--blue)}
+#txtBox{display:flex;gap:8px;max-width:520px;margin:10px auto}#txt{flex:1;font-family:"Patrick Hand","Comic Sans MS",cursive;font-size:30px;padding:6px 12px;border:2px solid var(--pencil);border-radius:10px;background:var(--paper);color:var(--blue);min-height:56px}#txtBox button{padding:0 20px;font-size:24px}
+#rasBox{margin-top:8px}#ras{display:block;width:100%;height:220px;border:2px dashed var(--pencil);border-radius:10px;background:light-dark(rgba(255,255,255,.6),rgba(0,0,0,.2));touch-action:none}
+.rasbar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px;color:var(--soft);margin-top:4px}.rasbar button{min-height:40px;padding:0 14px}
+</style>
+<script src="materias.js"></script>
+<script src="letra.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
