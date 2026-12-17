@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tabuada Turbo — Nakemi</title>
+<meta name="claude:search" content="Jogo de tabuada contra o relógio: responder o máximo de multiplicações em 60 segundos ou sobreviver com 3 vidas, com recorde salvo e lista das contas que mais errou.">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum.css">
+<style>
+#q{font-size:clamp(60px,18vw,110px);text-align:center;line-height:1.1;margin:8px 0 0}
+#resp{font-size:56px;text-align:center;color:var(--blue);min-height:72px;border-bottom:3px dashed var(--ink);max-width:260px;margin:0 auto}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:380px;margin:14px auto 0}
+.pad button{font-size:32px;min-height:64px;box-shadow:2px 3px 0 var(--line)}
+.pad .ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}.tabs button{min-height:44px;font-size:20px}.tabs button[aria-pressed=true]{background:var(--sun);border-color:var(--ink)}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:26px;margin-top:8px}
+#vidas{color:var(--pen);letter-spacing:4px}
+#flash{text-align:center;min-height:30px;font-size:22px}
+</style>
+</head>
+<body>
+<main>
+<div class="topo"><a href="../index.html">← Biblioteca</a><h1>Tabuada Turbo</h1></div>
+
+<section id="menu">
+  <p>Escolha as tabuadas:</p>
+  <div class="tabs" id="tabs"></div>
+  <p>Escolha o desafio:</p>
+  <div class="linha">
+    <button class="prim" id="b60">⏱ 60 segundos</button>
+    <button class="prim" id="b3v">❤ 3 vidas</button>
+  </div>
+  <p class="nota" id="recs"></p>
+</section>
+
+<section id="jogo" class="hide">
+  <div class="status"><span id="pts">0 pontos</span><span id="vidas"></span><b id="tempo"></b></div>
+  <div class="barra"><i id="barra"></i></div>
+  <div id="q"></div>
+  <div id="resp"></div>
+  <div id="flash"></div>
+  <div class="pad" id="pad"></div>
+</section>
+
+<section id="fim" class="hide">
+  <div class="carimbo" id="carimbo"></div>
+  <h2 id="fTit" style="font-size:40px;margin:10px 0"></h2>
+  <p id="fTxt"></p>
+  <p id="fErr" class="nota"></p>
+  <div class="linha"><button class="prim" id="denovo">Jogar de novo</button><button id="voltar">Trocar tabuadas</button></div>
+</section>
+</main>
+<script src="../comum.js"></script>
+<script>
+{
+const {$,R,pick,esc}=N;
+let sel=N.ler('tab-sel',[2,3,4,5,6,7,8,9]),modo='60',J=null,tm=null;
+function tabs(){$('tabs').innerHTML=[2,3,4,5,6,7,8,9].map(n=>'<button data-n="'+n+'" aria-pressed="'+sel.includes(n)+'">'+n+'</button>').join('')+'<button data-n="todas">todas</button>';
+  $('recs').textContent='Recordes — 60 segundos: '+N.verRecorde('tabuada','60:'+sel.join(''))+' · 3 vidas: '+N.verRecorde('tabuada','3v:'+sel.join(''))}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n==='todas')sel=[2,3,4,5,6,7,8,9];else{const n=+b.dataset.n;sel=sel.includes(n)?sel.filter(x=>x!==n):sel.concat(n).sort();if(!sel.length)sel=[n]}N.gravar('tab-sel',sel);tabs()};
+$('pad').innerHTML=['7','8','9','4','5','6','1','2','3','⌫','0','OK'].map(c=>'<button data-k="'+c+'" class="'+(c=='OK'?'ok':'')+'" aria-label="'+(c=='⌫'?'Apagar':c)+'">'+c+'</button>').join('');
+function nova(){let a,b;do{a=pick(sel);b=R(1,10)}while(J.ult===a+'x'+b);J.ult=a+'x'+b;if(Math.random()<.5)[a,b]=[b,a];J.q={a,b,r:a*b};J.v='';$('q').textContent=a+' × '+b;$('resp').textContent=' '}
+function comecar(m){modo=m;J={pts:0,vidas:3,t0:Date.now(),err:{},seq:0,saiu:0};show('jogo');nova();$('vidas').textContent=m==='3v'?'❤❤❤':'';$('flash').textContent='';
+  clearInterval(tm);tm=setInterval(()=>{if(modo!=='60')return $('tempo').textContent='';const s=60-(Date.now()-J.t0)/1000;$('tempo').textContent=Math.max(0,Math.ceil(s))+'s';$('barra').style.width=(100-s/60*100)+'%';if(s<=0)fim()},200)}
+function key(c){if(!J||$('jogo').classList.contains('hide'))return;
+  if(c==='⌫')J.v=J.v.slice(0,-1);else if(c==='OK'){if(J.v)confere();return}else if(J.v.length<3)J.v+=c;
+  $('resp').textContent=J.v||' ';
+  if(J.v.length===String(J.q.r).length&&+J.v===J.q.r)confere()}
+function confere(){const ok=+J.v===J.q.r;
+  if(ok){J.seq++;J.pts+=1+(J.seq>=5?1:0);N.som('ok');$('flash').textContent=J.seq>=5?'🔥 sequência '+J.seq+' (vale dobro)':''}
+  else{J.seq=0;N.som('erro');const k=J.q.a+' × '+J.q.b;J.err[k]=(J.err[k]||0)+1;$('flash').textContent='Era '+J.q.r;if(modo==='3v'){J.vidas--;$('vidas').textContent='❤'.repeat(J.vidas);if(J.vidas<=0)return fim()}}
+  $('pts').textContent=J.pts+' pontos';if(modo==='3v')$('barra').style.width='0%';nova()}
+function fim(){clearInterval(tm);const k=(modo==='60'?'60:':'3v:')+sel.join(''),valeu=!J.saiu,rec=valeu&&N.recorde('tabuada',k,J.pts);N.jogou('tabuada');
+  $('carimbo').textContent=!valeu?'Não valeu':rec?'Recorde!':J.pts>=20?'Muito bem!':'Bom treino!';
+  $('fTit').textContent=J.pts+' pontos';
+  $('fTxt').textContent=!valeu?'Você saiu da tela no meio do jogo, então não conta para o recorde.':'Recorde: '+N.verRecorde('tabuada',k)+' pontos.';
+  const e=Object.entries(J.err).sort((a,b)=>b[1]-a[1]);$('fErr').textContent=e.length?'Treine estas: '+e.slice(0,5).map(x=>x[0]+' = '+eval(x[0].replace('×','*'))).join(' · '):'Nenhum erro!';
+  show('fim')}
+function show(id){for(const s of ['menu','jogo','fim'])$(s).classList.toggle('hide',s!==id)}
+N.vigia(()=>{if(J&&!$('jogo').classList.contains('hide'))J.saiu++});
+$('pad').onclick=e=>{const b=e.target.closest('button');if(b)key(b.dataset.k)};
+document.addEventListener('keydown',e=>{if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter')key('OK')});
+$('b60').onclick=()=>comecar('60');$('b3v').onclick=()=>comecar('3v');
+$('denovo').onclick=()=>comecar(modo);$('voltar').onclick=()=>{show('menu');tabs()};
+window.__jogo={get J(){return J},key,fim};
+tabs();
+}
+</script>
+</body>
+</html>
