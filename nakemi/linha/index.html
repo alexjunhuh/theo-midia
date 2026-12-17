@@ -100,7 +100,7 @@ const FATOS=[
  [1984,'Movimento Diretas Já',3],[1991,'Fim da União Soviética',3],[2001,'Ataques de 11 de setembro nos Estados Unidos',3]
 ].map(([ano,txt,n])=>({ano,txt,n}));
 const NIVEIS=[{n:1,nome:'3º ao 5º ano',sub:'Brasil: do descobrimento ao real'},{n:2,nome:'6º ao 9º ano',sub:'Brasil e mundo'},{n:3,nome:'Médio e vestibular',sub:'Tudo, com fatos de ENEM'}];
-let nivel=N.ler('linha-nivel',1);
+const PF=N.perfil()?N.faixa(N.perfil().serie):0;let nivel=N.ler('linha-nivel',PF===3?2:PF===4?3:1);
 function desenhaNiveis(){$('niveis').replaceChildren(...NIVEIS.map(v=>{const b=el('button',null,v.nome);b.append(el('small',null,v.sub));b.setAttribute('aria-pressed',v.n===nivel);
   b.onclick=()=>{nivel=v.n;N.gravar('linha-nivel',nivel);desenhaNiveis();recs()};return b}))}
 function recs(){$('recs').textContent=`Recordes neste nível: linha do tempo ${N.verRecorde('linha','ordem'+nivel)} · antes ou depois ${N.verRecorde('linha','ab'+nivel)}`}
