@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Corpo humano — Nakemi</title>
+<meta name="claude:search" content="Jogo de ciências do corpo humano: achar o órgão no desenho, dizer para que serve e de que sistema faz parte (nervoso, circulatório, respiratório, digestório, urinário).">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum.css">
+<style>
+.wrap{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:640px){.wrap{grid-template-columns:minmax(0,1fr)}#corpo{max-height:52vh}}
+#corpo{display:block;width:100%;max-width:300px;margin:auto;touch-action:manipulation}
+#corpo .pele{fill:light-dark(#ffe6d2,#4a3a33);stroke:var(--ink);stroke-width:2}
+#corpo .org{stroke:var(--ink);stroke-width:1.6;cursor:pointer;transition:filter .2s}
+#corpo .org.alvo{stroke:var(--pen);stroke-width:4;filter:drop-shadow(0 0 4px var(--pen))}
+#corpo .org.certo{fill:var(--ok)!important}#corpo .org.errado{fill:var(--pen)!important}
+#pergunta{font-size:clamp(24px,5.5vw,32px);line-height:1.2;margin:6px 0}
+.status{display:flex;justify-content:space-between;font-size:22px}
+</style>
+</head>
+<body>
+<main>
+<div class="topo"><a href="../index.html">← Biblioteca</a><h1>Corpo humano</h1></div>
+<div class="wrap">
+<svg id="corpo" viewBox="0 0 200 400" role="img" aria-label="Desenho do corpo humano com os órgãos">
+  <g class="pele">
+    <circle cx="100" cy="42" r="30"/>
+    <rect x="90" y="68" width="20" height="16"/>
+    <path d="M58 86 Q100 74 142 86 L150 190 Q148 270 132 280 L68 280 Q52 270 50 190 Z"/>
+    <path d="M58 90 Q38 100 34 160 L30 240 L42 242 L50 168 L60 120 Z"/>
+    <path d="M142 90 Q162 100 166 160 L170 240 L158 242 L150 168 L140 120 Z"/>
+    <path d="M70 276 L68 390 L92 390 L98 290 L102 290 L108 390 L132 390 L130 276 Z"/>
+  </g>
+  <ellipse class="org" data-o="cerebro" cx="100" cy="34" rx="22" ry="15" fill="#f7b6c8"/>
+  <path class="org" data-o="pulmoes" fill="#f2a0a0" d="M72 100 Q60 112 62 150 Q64 162 84 158 Q92 130 90 104 Q82 96 72 100 Z M128 100 Q140 112 138 150 Q136 162 116 158 Q108 130 110 104 Q118 96 128 100 Z"/>
+  <path class="org" data-o="coracao" fill="#d93a3a" d="M104 122 C96 112 84 120 90 132 L104 146 L116 132 C122 120 110 112 104 122 Z"/>
+  <path class="org" data-o="figado" fill="#9b4a2c" d="M64 168 Q70 156 100 160 Q104 174 92 182 Q72 186 64 168 Z"/>
+  <ellipse class="org" data-o="estomago" cx="118" cy="174" rx="16" ry="12" fill="#e8a46b"/>
+  <ellipse class="org" data-o="rins" cx="76" cy="198" rx="7" ry="11" fill="#8a2a4a"/>
+  <ellipse class="org" data-o="rins" cx="124" cy="198" rx="7" ry="11" fill="#8a2a4a"/>
+  <path class="org" data-o="grosso" fill="#c98a5a" d="M80 204 L120 204 L122 252 L112 252 L112 214 L88 214 L88 252 L78 252 Z"/>
+  <path class="org" data-o="delgado" fill="#f0c08a" d="M90 216 Q110 212 110 222 Q90 226 110 232 Q90 238 110 242 Q98 250 90 246 Q100 240 90 236 Q102 230 90 226 Z"/>
+  <ellipse class="org" data-o="bexiga" cx="100" cy="264" rx="11" ry="8" fill="#f3d36b"/>
+</svg>
+<div>
+<section id="menu">
+  <div class="linha"><button class="prim" data-m="achar">Ache o órgão</button><button class="prim" data-m="serve">Para que serve?</button><button class="prim" data-m="sistema">De que sistema é?</button></div>
+  <p class="nota">Desenho simplificado. Toque no órgão para ver o nome.</p>
+  <p id="info" style="font-size:22px"></p>
+</section>
+<section id="jogo" class="hide">
+  <div class="status"><span id="rod"></span><b id="pts"></b></div>
+  <p id="pergunta"></p>
+  <div class="opcoes hide" id="ops"></div>
+</section>
+<section id="fim" class="hide">
+  <div class="carimbo" id="carimbo"></div><h2 id="fTit" style="font-size:38px;margin:10px 0"></h2>
+  <div class="linha"><button class="prim" id="denovo">Jogar de novo</button><button id="voltar">Outro desafio</button></div>
+</section>
+</div>
+</div>
+</main>
+<script src="../comum.js"></script>
+<script>
+{
+const {$,shuf,esc}=N;
+const O={cerebro:['o cérebro','comanda o corpo, pensa e guarda as memórias','nervoso'],coracao:['o coração','bombeia o sangue para o corpo todo','circulatório'],pulmoes:['os pulmões','colocam oxigênio no sangue quando respiramos','respiratório'],figado:['o fígado','produz a bile e ajuda a limpar o sangue','digestório'],estomago:['o estômago','mistura a comida com o suco gástrico','digestório'],delgado:['o intestino delgado','absorve os nutrientes da comida','digestório'],grosso:['o intestino grosso','absorve água e forma as fezes','digestório'],rins:['os rins','filtram o sangue e produzem a urina','urinário'],bexiga:['a bexiga','guarda a urina até a hora do banheiro','urinário']};
+const SIS=['nervoso','circulatório','respiratório','digestório','urinário'];
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+let J=null;const RODADAS=9;
+const orgs=k=>[...$('corpo').querySelectorAll('[data-o="'+k+'"]')];
+function limpa(){for(const p of $('corpo').querySelectorAll('.org'))p.classList.remove('alvo','certo','errado')}
+function comecar(m){J={m,ordem:shuf(Object.keys(O)),i:0,pts:0,tent:0,saiu:0};show('jogo');rodada()}
+function rodada(){if(J.i>=RODADAS)return fim();limpa();J.tent=0;const k=J.ordem[J.i],o=O[k];$('rod').textContent='Pergunta '+(J.i+1)+' de '+RODADAS;$('pts').textContent=J.pts+' pontos';$('ops').classList.add('hide');
+  if(J.m==='achar'){$('pergunta').textContent='Toque em '+o[0]+'.';return}
+  orgs(k).forEach(p=>p.classList.add('alvo'));
+  let certa,lista;if(J.m==='serve'){$('pergunta').textContent='Para que serve o órgão destacado?';certa=o[1];lista=Object.values(O).map(x=>x[1])}else{$('pergunta').textContent='De que sistema é '+o[0]+'?';certa=o[2];lista=SIS}
+  J.certa=certa;$('ops').innerHTML=shuf([certa,...shuf(lista.filter(x=>x!==certa)).slice(0,J.m==='serve'?2:4)]).map(x=>'<button data-o="'+esc(x)+'" style="font-size:20px;text-align:left;padding:8px 12px">'+esc(cap(x))+'</button>').join('');$('ops').classList.remove('hide')}
+function acertou(k){N.som('ok');if(J.tent===0)J.pts++;orgs(k).forEach(p=>p.classList.add('certo'));J.i++;setTimeout(rodada,800)}
+$('corpo').addEventListener('click',e=>{const p=e.target.closest('.org');if(!p)return;const k=p.dataset.o;
+  if(!J||$('jogo').classList.contains('hide')){$('info').textContent=cap(O[k][0])+': '+O[k][1]+'.';return}
+  if(J.m!=='achar')return;const alvo=J.ordem[J.i];if(k===alvo)return acertou(alvo);
+  N.som('erro');J.tent++;p.classList.add('errado');$('pergunta').textContent='Esse é '+O[k][0]+'. Toque em '+O[alvo][0]+'.';if(J.tent>=2)orgs(alvo).forEach(x=>x.classList.add('alvo'));setTimeout(()=>p.classList.remove('errado'),800)});
+$('ops').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o===J.certa){b.classList.add('certo');acertou(J.ordem[J.i])}else{N.som('erro');J.tent++;b.classList.add('errado')}});
+function fim(){limpa();const valeu=!J.saiu,rec=valeu&&N.recorde('corpo',J.m,J.pts);N.jogou('corpo');$('carimbo').textContent=!valeu?'Não valeu':J.pts===RODADAS?'Perfeito!':rec?'Recorde!':'Bom treino!';$('fTit').textContent=J.pts+' de '+RODADAS+' de primeira';show('fim')}
+function show(id){for(const s of ['menu','jogo','fim'])$(s).classList.toggle('hide',s!==id)}
+N.vigia(()=>{if(J&&!$('jogo').classList.contains('hide'))J.saiu++});
+$('menu').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(b)comecar(b.dataset.m)});
+$('denovo').onclick=()=>comecar(J.m);$('voltar').onclick=()=>{J=null;show('menu')};
+window.__jogo={get J(){return J},O};
+}
+</script>
+</body>
+</html>
