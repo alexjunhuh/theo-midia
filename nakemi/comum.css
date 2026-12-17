@@ -1,0 +1,26 @@
+/* Nakemi — visual de caderno, comum a todos os jogos */
+:root{color-scheme:light dark;--paper:light-dark(#fdfcf7,#1c2230);--rule:light-dark(#c9dcf0,#2e3a52);--margin:light-dark(#f2a3a3,#7a3a42);--ink:light-dark(#2f2f38,#e3e7f0);--soft:light-dark(#76768a,#9aa3b8);--pen:light-dark(#d1281f,#ff6b5e);--blue:light-dark(#1f4fbf,#7fa6ff);--ok:light-dark(#1d8a4a,#4fd18a);--line:light-dark(#c9cbd3,#3b465f);--sun:light-dark(#fff3a8,#3d3515);--sky:light-dark(#d9f2ff,#173246);--pink:light-dark(#ffe0ec,#40202c);--card:light-dark(#ffffff,#151a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);background-color:var(--paper);background-image:repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px);font:20px/1.5 "Patrick Hand","Comic Sans MS","Chalkboard SE",cursive;overflow-x:clip}
+body::before{content:"";position:fixed;top:0;bottom:0;left:max(8px,calc(50% - 480px));width:2px;background:var(--margin);pointer-events:none;z-index:-1}
+h1,h2,h3{font-family:inherit;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer;min-height:48px;border-radius:10px 14px 9px 13px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:0 16px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--pen);outline-offset:2px}
+button.prim{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:3px 4px 0 var(--ink)}
+.hide{display:none!important}
+main{max-width:960px;margin:auto;padding:12px max(18px,3vw) 40px}
+.topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.topo a{color:var(--blue);text-decoration:none;font-size:20px;border:2px dashed var(--ink);border-radius:10px;padding:6px 12px}
+.topo h1{font-size:clamp(30px,6vw,44px)}
+.nota{color:var(--soft);font-size:16px}
+.post{background:var(--sun);border-radius:2px;box-shadow:0 3px 0 rgba(0,0,0,.12);padding:8px 12px;line-height:1.2}
+.post b{display:block;font-size:30px}
+.linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.carimbo{display:inline-block;padding:6px 18px;border:4px double var(--pen);color:var(--pen);font-family:Caveat,"Comic Sans MS",cursive;font-size:clamp(26px,7vw,40px);font-weight:700;border-radius:14px;transform:rotate(-6deg);max-width:85%}
+.opcoes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin-top:10px}
+.opcoes button{min-height:58px;font-size:24px;box-shadow:2px 3px 0 var(--line)}
+.opcoes button.certo{background:var(--ok);border-color:var(--ok);color:#fff}
+.opcoes button.errado{background:var(--pen);border-color:var(--pen);color:#fff}
+.barra{height:14px;border:2px solid var(--ink);border-radius:3px;overflow:hidden}.barra i{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,var(--pen) 0 4px,transparent 4px 8px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
