@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel Nakemi — tudo organizado</title>
+<meta name="claude:search" content="Painel da Nakemi: todos os jogos e ferramentas de estudo organizados por matéria e ano escolar, com botão para compartilhar cada um no WhatsApp e o que está em produção.">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum.css">
+<style>
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:8px 0 14px}
+.resumo div{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:6px 10px;text-align:center}
+.resumo b{display:block;font-family:"Caveat",cursive;font-size:40px;line-height:1}
+.filtros{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.filtros button{min-height:40px;font-size:18px}
+.filtros button[aria-pressed=true]{background:var(--sun);box-shadow:2px 3px 0 var(--ink)}
+h2.mat{font-family:"Caveat",cursive;font-size:36px;margin:18px 0 4px;border-bottom:3px double var(--ink)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--card);border:2px solid var(--ink);border-radius:12px 16px 11px 15px;padding:10px 12px;margin:8px 0}
+.item h3{font-size:23px}
+.item p{margin:2px 0;font-size:18px;color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tags span{font-size:15px;border:1.5px solid var(--ink);border-radius:20px;padding:0 8px}
+.tags .ok{background:color-mix(in srgb,var(--ok) 20%,var(--card))}
+.tags .ia{background:var(--pink)}
+.tags .breve{background:var(--sky)}
+.acoes{display:flex;flex-direction:column;gap:6px}
+.acoes a,.acoes button{min-height:44px;font-size:18px;display:flex;align-items:center;justify-content:center;gap:6px;border:2px solid var(--ink);border-radius:10px;padding:0 12px;text-decoration:none;color:var(--ink);background:var(--paper);white-space:nowrap;cursor:pointer}
+.acoes .zap{background:#1f9e55;border-color:#1f9e55;color:#fff}
+.item.breve{opacity:.7;border-style:dashed}
+@media (max-width:520px){.item{grid-template-columns:1fr}.acoes{flex-direction:row;flex-wrap:wrap}.acoes>*{flex:1}}
+.aviso{background:var(--pink);border:2px solid var(--ink);border-radius:10px;padding:8px 12px;font-size:18px;margin:10px 0}
+.config{background:var(--card);border:2px dashed var(--ink);border-radius:10px;padding:8px 12px;margin:10px 0;font-size:18px}
+.config input{font:inherit;width:100%;min-height:44px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);color:var(--ink);padding:0 8px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 16px;border-radius:20px;font-size:18px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<main>
+<div class="topo"><a href="../index.html">← Biblioteca</a><h1>Painel Nakemi</h1></div>
+
+<div class="resumo" id="resumo"></div>
+
+<div class="aviso" id="avisoPriv">⚠️ <b>Os links ainda não abrem para outras pessoas</b>: hoje o site é privado, só você vê. Assim que ele tiver um endereço público, cole o endereço abaixo e todos os botões de WhatsApp passam a usar ele.</div>
+<details class="config" id="cfg"><summary>Endereço público do site</summary>
+  <p>Exemplo: https://nakemi.com.br/ — os links ficam endereço + nome do jogo.</p>
+  <input type="url" id="base" placeholder="https://..." autocomplete="off">
+  <div class="linha"><button id="salvarBase">Salvar</button></div>
+</details>
+
+<p>Ano escolar:</p>
+<div class="filtros" id="fAno"></div>
+<p>Mostrar:</p>
+<div class="filtros" id="fStatus"></div>
+<div id="lista"></div>
+<p class="nota" style="margin-top:20px">🟢 Pronto: funciona em qualquer celular, sem cadastro · 🧠 Usa IA: hoje só funciona dentro do Claude · 🔨 Em produção</p>
+</main>
+<div id="toast" role="status"></div>
+<script src="../comum.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ANOS=['1º–2º ano','3º–5º ano','6º–9º ano','Médio / vestibular'];
+// st: ok = pronto; ia = precisa do Claude (IA); breve = em produção
+const ITENS=[
+ {mat:'Ferramentas de estudo',nome:'Professor Nakemi',href:'professor/index.html',anos:[1,2,3,4],st:'ia',txt:'Tire foto da matéria ou da prova: aula falada e folha de treino só daquilo.'},
+ {mat:'Ferramentas de estudo',nome:'Provas da escola',href:'provas/index.html',anos:[1,2,3,4],st:'ia',txt:'Banco de provas por escola e o mapa da prova: o que mais cai e como cai.'},
+ {mat:'Matemática',nome:'Degrau — Matemática',href:'degrau/index.html',anos:[1,2,3,4],st:'ok',txt:'Folhas de treino que sobem de nível sozinhas, da contagem até equação do 2º grau.'},
+ {mat:'Matemática',nome:'Tabuada Turbo',href:'tabuada/index.html',anos:[2,3],st:'ok',txt:'Tabuada contra o relógio ou com 3 vidas.'},
+ {mat:'Matemática',nome:'Relógio e Troco',href:'',anos:[1,2],st:'breve',txt:'Ler a hora no relógio de ponteiro e dar o troco certo.'},
+ {mat:'Matemática',nome:'Frações em pizza',href:'',anos:[2],st:'breve',txt:'Ver e comparar frações cortando pizzas.'},
+ {mat:'Matemática',nome:'Ângulos e figuras',href:'',anos:[3],st:'breve',txt:'Medir ângulos e reconhecer figuras.'},
+ {mat:'Português',nome:'Degrau — Português',href:'degrau/index.html',anos:[1,2,3],st:'ok',txt:'Sílabas, ortografia, acentuação, classes de palavras, verbos e leitura.'},
+ {mat:'Português',nome:'Caça-palavras',href:'palavras/caca.html',anos:[1,2,3],st:'ok',txt:'Ache as palavras escondidas por tema.'},
+ {mat:'Português',nome:'Forca da flor',href:'palavras/forca.html',anos:[1,2,3],st:'ok',txt:'Adivinhe a palavra antes de a flor perder as pétalas.'},
+ {mat:'Português',nome:'Classe de palavras',href:'',anos:[2],st:'breve',txt:'Corrida: substantivo, adjetivo ou verbo?'},
+ {mat:'Português',nome:'Acentua aí',href:'',anos:[3],st:'breve',txt:'Acento certo nas palavras.'},
+ {mat:'Inglês',nome:'Degrau — Inglês',href:'degrau/index.html',anos:[1,2,3],st:'ok',txt:'Vocabulário, números, verbo to be, frases e perguntas.'},
+ {mat:'Ciências',nome:'Corpo humano',href:'corpo/index.html',anos:[2,3],st:'ok',txt:'Ache os órgãos, para que servem e de que sistema são.'},
+ {mat:'Ciências',nome:'Tabela periódica',href:'quimica/index.html',anos:[3,4],st:'ok',txt:'Os 118 elementos: ache, símbolo e família.'},
+ {mat:'Ciências',nome:'Sistema Solar',href:'',anos:[2,3],st:'breve',txt:'Planetas, ordem a partir do Sol e curiosidades.'},
+ {mat:'Ciências',nome:'Cadeia alimentar',href:'',anos:[3],st:'breve',txt:'Quem come quem na natureza.'},
+ {mat:'História',nome:'Linha do Tempo',href:'linha/index.html',anos:[2,3,4],st:'ok',txt:'Fatos do Brasil e do mundo na ordem certa, e Antes ou Depois contra o relógio.'},
+ {mat:'Geografia',nome:'Mapa do Brasil',href:'mapa/index.html',anos:[2,3],st:'ok',txt:'Estados, capitais, siglas e regiões no mapa.'},
+ {mat:'Geografia',nome:'Mapa do mundo',href:'',anos:[3,4],st:'breve',txt:'Continentes, países e capitais.'},
+ {mat:'Jogos da turma',nome:'Quiz-batalha da sala',href:'',anos:[2,3,4],st:'breve',txt:'Professor projeta, alunos entram pelo celular e disputam.'}
+];
+const MATS=[...new Set(ITENS.map(i=>i.mat))];
+let ano=0,status='todos',base=N.ler('painel-base','');
+const PUB=/github\.io$|githack\.com$|nakemi/.test(location.hostname);if(PUB)base='';
+
+function resumo(){
+  const n=s=>ITENS.filter(i=>i.st===s).length;
+  $('resumo').replaceChildren(...[[n('ok'),'prontos'],[n('ia'),'com IA'],[n('breve'),'em produção'],[MATS.length,'áreas']].map(([v,t])=>{const d=el('div');d.append(el('b',null,String(v)),document.createTextNode(t));return d}));
+}
+function filtros(){
+  $('fAno').replaceChildren(...['Todos',...ANOS].map((t,i)=>{const b=el('button',null,t);b.setAttribute('aria-pressed',ano===i);b.onclick=()=>{ano=i;filtros();lista()};return b}));
+  $('fStatus').replaceChildren(...[['todos','Tudo'],['ok','🟢 Prontos'],['ia','🧠 Com IA'],['breve','🔨 Em produção']].map(([k,t])=>{const b=el('button',null,t);b.setAttribute('aria-pressed',status===k);b.onclick=()=>{status=k;filtros();lista()};return b}));
+}
+function linkDe(i){return base?base.replace(/\/?$/,'/')+i.href:new URL('../'+i.href,location.href).href}
+function msgDe(i){return `🎒 Nakemi — ${i.nome} (${i.mat})\n${i.txt}\nGrátis, sem cadastro: ${linkDe(i)}`}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+function lista(){
+  const L=$('lista');L.replaceChildren();
+  const vis=ITENS.filter(i=>(!ano||i.anos.includes(ano))&&(status==='todos'||i.st===status));
+  if(!vis.length){L.append(el('p','nota','Nada com esse filtro.'));return}
+  MATS.forEach(m=>{const its=vis.filter(i=>i.mat===m);if(!its.length)return;
+    L.append(el('h2','mat',m));
+    its.forEach(i=>{
+      const d=el('div','item'+(i.st==='breve'?' breve':''));const info=el('div');
+      info.append(el('h3',null,i.nome),el('p',null,i.txt));
+      const tg=el('div','tags');tg.append(el('span',i.st,i.st==='ok'?'🟢 Pronto':i.st==='ia'?'🧠 Usa IA':'🔨 Em produção'));
+      i.anos.forEach(a=>tg.append(el('span',null,ANOS[a-1])));info.append(tg);
+      const ac=el('div','acoes');
+      if(i.st!=='breve'){
+        const ab=el('a',null,'▶ Abrir');ab.href='../'+i.href;ac.append(ab);
+        if(i.st==='ok'){
+          const z=el('a','zap','📲 WhatsApp');z.href='https://wa.me/?text='+encodeURIComponent(msgDe(i));z.target='_blank';z.rel='noopener';ac.append(z);
+          const c=el('button',null,'🔗 Copiar');c.onclick=async()=>{try{await navigator.clipboard.writeText(msgDe(i));toast('Mensagem copiada')}catch(e){toast('Não deu para copiar aqui: use o botão WhatsApp')}};ac.append(c)}
+      }
+      d.append(info,ac);L.append(d)})});
+}
+$('base').value=base;
+$('salvarBase').onclick=()=>{const v=$('base').value.trim();if(v&&!/^https:\/\//.test(v)){toast('O endereço precisa começar com https://');return}
+  base=v;N.gravar('painel-base',base);$('avisoPriv').classList.toggle('hide',!!base);lista();toast(base?'Endereço salvo':'Endereço apagado')};
+$('avisoPriv').classList.toggle('hide',!!base||PUB);if(PUB){$('cfg').classList.add('hide');ITENS.forEach(i=>{if(i.st==='ia')i.st='breve'})}
+resumo();filtros();lista();
+</script>
+</body>
+</html>
