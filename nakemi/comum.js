@@ -23,3 +23,7 @@ N.som=(tipo)=>{try{ac=ac||new (G.AudioContext||G.webkitAudioContext)();const o=a
 N.vigia=(cb)=>{document.addEventListener('visibilitychange',()=>{if(document.hidden)cb()})};
 G.N=N;
 })(window);
+/* perfil do aluno: fica só neste aparelho (apelido, série, escola) */
+N.SERIES=['1º ano','2º ano','3º ano','4º ano','5º ano','6º ano','7º ano','8º ano','9º ano','1º médio','2º médio','3º médio'];
+N.perfil=()=>{const p=N.ler('perfil',null);return p&&p.serie?p:null};
+N.faixa=s=>{const i=N.SERIES.indexOf(s);return i<0?0:i<2?1:i<5?2:i<9?3:4};
