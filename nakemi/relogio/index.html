@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relógio e Troco — Nakemi</title>
+<meta name="claude:search" content="Jogo de matemática do dia a dia: ler as horas num relógio de ponteiros e dar o troco certo com notas e moedas, em níveis do 1º ao 5º ano.">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum.css">
+<style>
+.niveis{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.niveis button{min-height:44px;font-size:18px}
+.niveis button[aria-pressed=true]{background:var(--sun);box-shadow:2px 3px 0 var(--ink)}
+.modos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.modos button{min-height:110px;font-size:26px;box-shadow:3px 4px 0 var(--line)}
+.modos button small{display:block;font-size:17px;color:var(--soft)}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:24px;margin:6px 0}
+#relogio{display:block;width:min(260px,70vw);height:auto;margin:6px auto}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:10px auto}
+.ops button{min-height:64px;font-size:32px;font-family:"Caveat",cursive}
+.ops button.certo{background:var(--ok);border-color:var(--ok);color:#fff}
+.ops button.errado{background:var(--pen);border-color:var(--pen);color:#fff}
+#flash{text-align:center;min-height:30px;font-size:22px}
+.conta{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:10px 14px;font-size:22px;text-align:center}
+.conta b{font-family:"Caveat",cursive;font-size:34px;white-space:nowrap}
+.bandeja{min-height:78px;border:3px dashed var(--ink);border-radius:12px;margin:10px 0;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center}
+.bandeja:empty::before{content:"toque no dinheiro para dar o troco";color:var(--soft);font-size:18px}
+.carteira{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.din{border:none;cursor:pointer;font-family:"Patrick Hand",cursive;color:#1b1b1b;box-shadow:1px 2px 0 rgba(0,0,0,.35);padding:0}
+.cedula{width:86px;height:46px;border-radius:6px;font-size:20px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(0,0,0,.35)}
+.moeda{width:52px;height:52px;border-radius:50%;font-size:16px;display:flex;align-items:center;justify-content:center;border:3px solid rgba(0,0,0,.3)}
+.total{text-align:center;font-size:20px}
+.fim{text-align:center}.fim .pts{font-family:"Caveat",cursive;font-size:64px;color:var(--pen)}
+</style>
+</head>
+<body>
+<main>
+<div class="topo"><a href="../index.html">← Biblioteca</a><h1>Relógio e Troco</h1></div>
+
+<section id="menu">
+  <div class="modos">
+    <button id="bRel">🕒 Que horas são?<small>Leia o relógio de ponteiros</small></button>
+    <button id="bTro">💰 Dê o troco<small>Pague com notas e moedas</small></button>
+  </div>
+  <p>Nível do relógio:</p><div class="niveis" id="nRel"></div>
+  <p>Nível do troco:</p><div class="niveis" id="nTro"></div>
+  <p class="nota" id="recs"></p>
+  <p class="nota">Notas e moedas desenhadas de brincadeira, só para treinar.</p>
+</section>
+
+<section id="rel" class="hide">
+  <div class="status"><span id="rRod"></span><b id="rPts">0 pontos</b></div>
+  <svg id="relogio" viewBox="0 0 200 200" role="img" aria-label="Relógio de ponteiros"></svg>
+  <div class="ops" id="rOps"></div>
+  <p id="flash"></p>
+</section>
+
+<section id="tro" class="hide">
+  <div class="status"><span id="tRod"></span><b id="tPts">0 pontos</b></div>
+  <div class="conta" id="tConta"></div>
+  <div class="bandeja" id="bandeja" aria-label="Troco que você está dando"></div>
+  <p class="total" id="tTotal">Troco dado: R$ 0,00</p>
+  <div class="carteira" id="carteira"></div>
+  <div class="linha" style="justify-content:center"><button id="tLimpa">Limpar</button><button class="prim" id="tOk">Entregar troco</button></div>
+  <p id="tFlash" style="text-align:center;min-height:30px;font-size:22px"></p>
+</section>
+
+<section id="fim" class="hide">
+  <div class="fim"><p class="pts" id="fPts"></p><p id="fTxt"></p></div>
+  <div class="linha" style="justify-content:center"><button class="prim" id="fDenovo">Jogar de novo</button><button id="fMenu">Menu</button></div>
+</section>
+</main>
+<script src="../comum.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const secs=['menu','rel','tro','fim'];function mostra(id){secs.forEach(s=>$(s).classList.toggle('hide',s!==id));scrollTo(0,0)}
+const RODADAS=10;let modo='',rod=0,pts=0;
+const PF=N.perfil()?N.faixa(N.perfil().serie):0;
+const NREL=['Horas cheias','Meia e quarto','De 5 em 5 minutos','Qualquer minuto'];
+const NTRO=['Até R$ 20','Até R$ 100','Com centavos'];
+let nRel=N.ler('rel-nivel',PF>=2?2:0),nTro=N.ler('tro-nivel',PF>=2?1:0);
+function niveis(){
+  $('nRel').replaceChildren(...NREL.map((t,i)=>{const b=el('button',null,t);b.setAttribute('aria-pressed',i===nRel);b.onclick=()=>{nRel=i;N.gravar('rel-nivel',i);niveis()};return b}));
+  $('nTro').replaceChildren(...NTRO.map((t,i)=>{const b=el('button',null,t);b.setAttribute('aria-pressed',i===nTro);b.onclick=()=>{nTro=i;N.gravar('tro-nivel',i);niveis()};return b}));
+  $('recs').textContent=`Recordes: relógio ${N.verRecorde('relogio','r'+nRel)} · troco ${N.verRecorde('relogio','t'+nTro)}`}
+niveis();
+const fmt=(h,m)=>h+':'+String(m).padStart(2,'0');
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+
+// ---------- relógio
+function desenhaRelogio(h,m){
+  const s=$('relogio');let g='<circle cx="100" cy="100" r="94" fill="var(--card)" stroke="var(--ink)" stroke-width="5"/>';
+  for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?86:80,x1=100+r1*Math.sin(a),y1=100-r1*Math.cos(a),x2=100+90*Math.sin(a),y2=100-90*Math.cos(a);
+    g+=`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--ink)" stroke-width="${i%5?1.5:3.5}"/>`}
+  for(let n=1;n<=12;n++){const a=n*30*Math.PI/180;g+=`<text x="${(100+66*Math.sin(a)).toFixed(1)}" y="${(100-66*Math.cos(a)+8).toFixed(1)}" text-anchor="middle" font-size="22" font-family="Patrick Hand,cursive" fill="var(--ink)">${n}</text>`}
+  const ah=((h%12)+m/60)*30,am=m*6;
+  const mao=(ang,len,w,c)=>{const a=ang*Math.PI/180;return `<line x1="100" y1="100" x2="${(100+len*Math.sin(a)).toFixed(1)}" y2="${(100-len*Math.cos(a)).toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`};
+  g+=mao(ah,46,8,'var(--ink)')+mao(am,72,5,'var(--pen)')+'<circle cx="100" cy="100" r="6" fill="var(--ink)"/>';
+  s.innerHTML=g;
+  s.setAttribute('aria-label','Relógio marcando '+fmt(h,m));
+}
+function sorteiaHora(){
+  const h=R(1,12);let m=0;
+  if(nRel===1)m=N.pick([0,15,30,45]);else if(nRel===2)m=R(0,11)*5;else if(nRel===3)m=R(0,59);
+  return [h,m]}
+let alvo,errou=false;
+function novaHora(){
+  rod++;errou=false;$('rRod').textContent=`Rodada ${rod} de ${RODADAS}`;$('rPts').textContent=pts+' pontos';
+  alvo=sorteiaHora();desenhaRelogio(...alvo);
+  const [h,m]=alvo,set=new Set([fmt(h,m)]);
+  // distratores: ponteiros trocados, hora vizinha, minutos parecidos
+  const cand=[];
+  if(m%5===0&&m!==0)cand.push(fmt(m/5,h*5%60));
+  cand.push(fmt(h%12+1,m),fmt(h===1?12:h-1,m));
+  if(nRel>0)cand.push(fmt(h,(m+30)%60),fmt(h,(m+15)%60),fmt(h,(60+m-5)%60));
+  else cand.push(fmt(N.pick([3,6,9,12].filter(x=>x!==h)),0));
+  for(const c of N.shuf(cand)){if(set.size<4&&c.split(':')[0]!=='0')set.add(c)}
+  while(set.size<4){const x=sorteiaHora();set.add(fmt(...x))}
+  $('rOps').replaceChildren(...N.shuf([...set]).map(t=>{const b=el('button',null,t);b.onclick=()=>respHora(b,t);return b}));
+}
+function respHora(b,t){
+  if(b.disabled)return;
+  if(t===fmt(...alvo)){b.classList.add('certo');if(!errou)pts+=10;$('flash').textContent=errou?'Isso!':'✔ Certo!';N.som&&N.som('ok');
+    $('rOps').querySelectorAll('button').forEach(x=>x.disabled=true);
+    setTimeout(()=>{$('flash').textContent='';rod<RODADAS?novaHora():fim('r'+nRel)},700)}
+  else{b.classList.add('errado');b.disabled=true;errou=true;N.som&&N.som('erro');
+    const [h,m]=alvo;$('flash').textContent=m===0?'Dica: o ponteiro grande no 12 quer dizer hora cheia.':'Dica: o ponteiro vermelho (grande) mostra os minutos; cada número vale 5.'}
+}
+$('bRel').onclick=()=>{modo='rel';rod=0;pts=0;mostra('rel');novaHora()};
+
+// ---------- troco
+const DIN=[[20000,'cedula','#c9a2d6'],[10000,'cedula','#7fb3e0'],[5000,'cedula','#e6c27a'],[2000,'cedula','#f1d27a'],[1000,'cedula','#b9a7e8'],[500,'cedula','#e6a3b8'],[200,'cedula','#9fd0e8'],
+  [100,'moeda','#e8c766'],[50,'moeda','#d9d9d9'],[25,'moeda','#e8c766'],[10,'moeda','#e2b26a'],[5,'moeda','#d39a5c']];
+const ITENS=['🍎 Maçã','🥤 Suco','📓 Caderno','✏️ Lápis','🍞 Pão','🧃 Achocolatado','🍫 Chocolate','🎈 Balão','🧸 Ursinho','⚽ Bola','🍦 Sorvete','🖍️ Giz de cera','🍌 Banana','📚 Livro','🧢 Boné'];
+const real=c=>'R$ '+(c/100).toFixed(2).replace('.',',');
+let preco,pago,dado=[];
+function novaCompra(){
+  rod++;dado=[];tErrou=false;$('tRod').textContent=`Rodada ${rod} de ${RODADAS}`;$('tPts').textContent=pts+' pontos';$('tFlash').textContent='';
+  if(nTro===0){preco=R(1,18)*100;pago=N.pick([500,1000,2000].filter(v=>v>preco))}
+  else if(nTro===1){preco=R(5,95)*100;pago=N.pick([1000,2000,5000,10000].filter(v=>v>preco))}
+  else{preco=R(50,9500)*5;if(preco%100===0)preco+=N.pick([25,50,75]);pago=N.pick([1000,2000,5000,10000].filter(v=>v>preco))}
+  if(!pago){rod--;return novaCompra()}
+  const it=N.pick(ITENS);
+  $('tConta').replaceChildren(el('span',null,`${it} custa `),el('b',null,real(preco)),el('br'),el('span',null,'O cliente pagou com '),el('b',null,real(pago)),el('br'),el('span',null,'Qual é o troco?'));
+  const disp=DIN.filter(([v])=>v<pago&&(nTro===2||v>=100));
+  $('carteira').replaceChildren(...disp.map(([v,t,c])=>{const b=el('button','din '+t,(v>=100?'R$ '+v/100:v+'¢'));b.style.background=c;b.setAttribute('aria-label','Dar '+real(v));
+    b.onclick=()=>{dado.push(v);bandeja()};return b}));
+  bandeja();
+}
+function bandeja(){
+  const tot=dado.reduce((a,b)=>a+b,0);
+  $('bandeja').replaceChildren(...dado.map((v,i)=>{const [,t,c]=DIN.find(d=>d[0]===v);const b=el('button','din '+t,(v>=100?'R$ '+v/100:v+'¢'));b.style.background=c;b.title='Tirar';b.setAttribute('aria-label','Tirar '+real(v));
+    b.onclick=()=>{dado.splice(i,1);bandeja()};return b}));
+  $('tTotal').textContent='Troco dado: '+real(tot)}
+let tErrou=false;
+$('tLimpa').onclick=()=>{dado=[];bandeja()};
+$('tOk').onclick=()=>{
+  const tot=dado.reduce((a,b)=>a+b,0),certo=pago-preco;
+  if(tot===certo){if(!tErrou)pts+=10+(dado.length<=minimo(certo)?5:0);N.som&&N.som('ok');
+    $('tFlash').textContent='✔ Troco certo! '+(dado.length<=minimo(certo)?'E com o mínimo de notas e moedas: +5':'Dava para usar menos notas e moedas.');
+    tErrou=false;setTimeout(()=>rod<RODADAS?novaCompra():fim('t'+nTro),1300)}
+  else{tErrou=true;N.som&&N.som('erro');
+    $('tFlash').textContent=tot>certo?'Passou! Você deu '+real(tot-certo)+' a mais.':'Faltou '+real(certo-tot)+'.'}
+};
+function minimo(c){let n=0;for(const [v] of DIN){if(nTro!==2&&v<100)continue;while(c>=v){c-=v;n++}}return n}
+$('bTro').onclick=()=>{modo='tro';rod=0;pts=0;tErrou=false;mostra('tro');novaCompra()};
+
+// ---------- fim
+function fim(k){
+  const rec=N.recorde('relogio',k,pts);N.jogou&&N.jogou('relogio');
+  $('fPts').textContent=pts+' pontos';$('fTxt').textContent=(rec&&pts?'🏆 Novo recorde! ':'')+(modo==='rel'?'Máximo: 100':'Máximo: 150');niveis();mostra('fim')}
+$('fDenovo').onclick=()=>$(modo==='rel'?'bRel':'bTro').click();$('fMenu').onclick=()=>mostra('menu');
+window.__jogo={get alvo(){return alvo},get certo(){return pago-preco},minimo};
+</script>
+</body>
+</html>
