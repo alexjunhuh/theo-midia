@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistema Solar — Nakemi</title>
+<meta name="claude:search" content="Jogo de Ciências: achar os planetas do Sistema Solar, colocá-los na ordem a partir do Sol e responder curiosidades, do 3º ao 9º ano.">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../comum.css">
+<style>
+.modos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.modos button{min-height:96px;font-size:23px;box-shadow:3px 4px 0 var(--line)}
+.modos button small{display:block;font-size:16px;color:var(--soft)}
+.status{display:flex;justify-content:space-between;align-items:center;font-size:24px;margin:6px 0}
+.ceu{background:#0e1530;border:3px solid var(--ink);border-radius:14px;overflow-x:auto;overflow-y:hidden}
+.ceu svg{display:block;height:200px;min-width:640px;width:100%}
+.ceu .pl{cursor:pointer}
+.ceu .pl:focus{outline:none}
+.ceu .pl:focus circle.corpo,.ceu .pl:hover circle.corpo{stroke:#fff;stroke-width:3}
+.ceu text{font-family:"Patrick Hand",cursive;fill:#fff;font-size:14px}
+.pergunta{font-size:24px;text-align:center;margin:10px 0;min-height:36px}
+#flash{text-align:center;min-height:30px;font-size:22px}
+.ops{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px;margin:10px auto}
+.ops button{min-height:58px;font-size:20px;line-height:1.2}
+.ops button.certo{background:var(--ok);border-color:var(--ok);color:#fff}
+.ops button.errado{background:var(--pen);border-color:var(--pen);color:#fff}
+.ordem{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.ordem button{min-height:48px;font-size:19px}
+.fila{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:56px;border:3px dashed var(--ink);border-radius:12px;padding:6px;margin:8px 0}
+.fila:empty::before{content:"toque nos planetas: o mais perto do Sol primeiro";color:var(--soft);font-size:18px;align-self:center}
+.fila span{border:2px solid var(--ink);border-radius:20px;padding:2px 12px;font-size:19px;background:var(--sky)}
+.fila span.ok{background:color-mix(in srgb,var(--ok) 25%,var(--card))}
+.fila span.no{background:color-mix(in srgb,var(--pen) 25%,var(--card))}
+.ficha{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:10px 14px;margin:10px 0;font-size:19px}
+.ficha h3{font-size:26px}
+.fim{text-align:center}.fim .pts{font-family:"Caveat",cursive;font-size:64px;color:var(--pen)}
+</style>
+</head>
+<body>
+<main>
+<div class="topo"><a href="../index.html">← Biblioteca</a><h1>Sistema Solar</h1></div>
+
+<section id="menu">
+  <div class="modos">
+    <button id="bAchar">🔭 Ache o planeta<small>Toque no planeta certo</small></button>
+    <button id="bOrdem">🪐 Em ordem<small>Do mais perto ao mais longe do Sol</small></button>
+    <button id="bQuiz">💡 Curiosidades<small>Qual planeta é esse?</small></button>
+    <button id="bVer">📖 Conhecer os planetas<small>Toque e leia sobre cada um</small></button>
+  </div>
+  <p class="nota" id="recs"></p>
+  <p class="nota">Desenho fora de escala: os tamanhos e as distâncias de verdade são muito maiores.</p>
+</section>
+
+<section id="jogo" class="hide">
+  <div class="status"><span id="rod"></span><b id="pts">0 pontos</b></div>
+  <div class="ceu"><svg id="ceu" viewBox="0 0 640 200" role="group" aria-label="Sistema Solar"></svg></div>
+  <p class="pergunta" id="perg"></p>
+  <div class="ops hide" id="ops"></div>
+  <div class="fila hide" id="fila"></div>
+  <div class="ordem hide" id="ordemBt"></div>
+  <div class="ficha hide" id="ficha"></div>
+  <p id="flash"></p>
+  <div class="linha" style="justify-content:center"><button class="hide" id="bSair">Voltar ao menu</button></div>
+</section>
+
+<section id="fim" class="hide">
+  <div class="fim"><p class="pts" id="fPts"></p><p id="fTxt"></p></div>
+  <div class="linha" style="justify-content:center"><button class="prim" id="fDenovo">Jogar de novo</button><button id="fMenu">Menu</button></div>
+</section>
+</main>
+<script src="../comum.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const P=[
+ {n:'Mercúrio',r:5,c:'#b5aca3',tipo:'rochoso',fatos:['É o planeta mais perto do Sol.','É o menor planeta do Sistema Solar.','Não tem luas.','Seu ano é o mais curto: dá a volta no Sol em 88 dias.']},
+ {n:'Vênus',r:8,c:'#e8c27a',tipo:'rochoso',fatos:['É o planeta mais quente, por causa das nuvens que prendem o calor.','Gira ao contrário da maioria dos planetas.','Depois da Lua, é o objeto mais brilhante do céu à noite.','Não tem luas.']},
+ {n:'Terra',r:8.5,c:'#4f8fe0',tipo:'rochoso',fatos:['É o único planeta conhecido com vida.','Tem uma lua.','Cerca de 70% da sua superfície é coberta de água.','Dá a volta no Sol em cerca de 365 dias.']},
+ {n:'Marte',r:6.5,c:'#d0643a',tipo:'rochoso',fatos:['É chamado de planeta vermelho por causa da ferrugem no solo.','Tem o maior vulcão do Sistema Solar, o Monte Olimpo.','Tem duas luas pequenas: Fobos e Deimos.','Robôs já andaram na sua superfície.']},
+ {n:'Júpiter',r:22,c:'#d9a66e',tipo:'gasoso',fatos:['É o maior planeta do Sistema Solar.','Tem a Grande Mancha Vermelha, uma tempestade gigante.','É um gigante gasoso.','Tem o dia mais curto: gira em torno de si em cerca de 10 horas.']},
+ {n:'Saturno',r:19,c:'#e6cf8f',tipo:'gasoso',anel:true,fatos:['É famoso pelos anéis brilhantes feitos de gelo e rocha.','É tão pouco denso que boiaria numa banheira gigante.','É um gigante gasoso.','É o segundo maior planeta.']},
+ {n:'Urano',r:13,c:'#8fd6df',tipo:'gelado',fatos:['Gira deitado, como uma bola rolando.','É um gigante de gelo, de cor azul-esverdeada.','Foi o primeiro planeta descoberto com telescópio.','Fica entre Saturno e Netuno.']},
+ {n:'Netuno',r:12.5,c:'#3f63d8',tipo:'gelado',fatos:['É o planeta mais longe do Sol.','Tem os ventos mais fortes do Sistema Solar.','É um gigante de gelo azul.','Leva cerca de 165 anos para dar uma volta no Sol.']}
+];
+const AMB=new Set(['Não tem luas.','É um gigante gasoso.','É um gigante de gelo azul.','É um gigante de gelo, de cor azul-esverdeada.']);
+const TIPO={rochoso:'rochoso (feito de rocha)',gasoso:'gigante gasoso',gelado:'gigante de gelo'};
+const PF=N.perfil()?N.faixa(N.perfil().serie):0;
+function desenhaCeu(onClick,mostrarNomes){
+  const s=$('ceu');let x=58,g='<circle cx="-30" cy="100" r="78" fill="#ffcc33"/><circle cx="-30" cy="100" r="88" fill="#ffcc33" opacity=".25"/><text x="10" y="190">Sol</text>';
+  // estrelinhas fixas
+  for(let i=0;i<40;i++){const sx=(i*157)%640,sy=(i*71)%200;g+=`<circle cx="${sx}" cy="${sy}" r="${i%3?0.8:1.4}" fill="#fff" opacity=".7"/>`}
+  const pos=[];
+  P.forEach((p,i)=>{x+=Math.max(p.r+(i?P[i-1].r:0)+14,50);pos.push(x);
+    g+=`<g class="pl" tabindex="0" role="button" data-i="${i}" aria-label="${mostrarNomes?p.n:'planeta '+(i+1)}">`
+      +(p.anel?`<ellipse cx="${x}" cy="100" rx="${p.r*1.9}" ry="${p.r*0.55}" fill="none" stroke="#d9c38a" stroke-width="3"/>`:'')
+      +`<circle class="corpo" cx="${x}" cy="100" r="${p.r}" fill="${p.c}"/>`
+      +`<circle cx="${x}" cy="100" r="${Math.max(p.r,16)}" fill="transparent"/>`
+      +(mostrarNomes?`<text x="${x}" y="${i%2?100-Math.max(p.r*(p.anel?0.6:1),10)-10:100+Math.max(p.r*(p.anel?0.6:1),10)+22}" text-anchor="middle">${p.n}</text>`:'')+'</g>'});
+  s.setAttribute('viewBox',`0 0 ${Math.max(640,x+40)} 200`);s.innerHTML=g;
+  s.querySelectorAll('.pl').forEach(e=>{const f=()=>onClick&&onClick(+e.dataset.i,e);e.onclick=f;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();f()}}});
+}
+const secs=['menu','jogo','fim'];function mostra(id){secs.forEach(s=>$(s).classList.toggle('hide',s!==id));scrollTo(0,0)}
+function recs(){$('recs').textContent=`Recordes: ache ${N.verRecorde('sistema','achar')} · ordem ${N.verRecorde('sistema','ordem')} · curiosidades ${N.verRecorde('sistema','quiz')}`}
+recs();
+let modo='',rod=0,pts=0,alvo=0,errou=false;const RODADAS=8;
+function base(m){modo=m;rod=0;pts=0;mostra('jogo');['ops','fila','ordemBt','ficha','bSair'].forEach(i=>$(i).classList.add('hide'));$('flash').textContent='';$('rod').classList.remove('hide');$('pts').classList.remove('hide')}
+function placar(){$('rod').textContent=`Rodada ${rod} de ${modo==='ordem'?3:RODADAS}`;$('pts').textContent=pts+' pontos'}
+
+// ---------- ache o planeta
+let fila=[];
+let ordemAchar=[];
+function acharClick(i,e){
+  if(i===alvo){if(!errou)pts+=10;N.som&&N.som('ok');$('flash').textContent='✔ '+P[i].n+'! '+N.pick(P[i].fatos);desenhaCeu(null,true);
+    setTimeout(()=>{$('flash').textContent='';rod<RODADAS?novoAcharSeq():fim('achar')},1800)}
+  else{errou=true;N.som&&N.som('erro');$('flash').textContent='Esse é '+P[i].n+'. Tente de novo!'}
+}
+function novoAcharSeq(){rod++;errou=false;alvo=ordemAchar[rod-1];placar();
+  $('perg').textContent='Toque em '+P[alvo].n+(PF>=3||rod>4?'':' ('+(alvo+1)+'º a partir do Sol)');desenhaCeu(acharClick,false)}
+$('bAchar').onclick=()=>{base('achar');ordemAchar=N.shuf(P.map((_,i)=>i));novoAcharSeq()};
+
+// ---------- em ordem
+let colocados=[];
+function novaOrdem(){rod++;placar();colocados=[];$('perg').textContent='Coloque os planetas em ordem, do mais perto ao mais longe do Sol';
+  desenhaCeu(null,false);$('fila').classList.remove('hide');$('ordemBt').classList.remove('hide');desenhaOrdem()}
+function desenhaOrdem(){
+  $('fila').replaceChildren(...colocados.map((i,k)=>{const s=el('span',null,(k+1)+'. '+P[i].n);return s}));
+  $('ordemBt').replaceChildren(...N.shuf(P.map((_,i)=>i).filter(i=>!colocados.includes(i))).map(i=>{const b=el('button',null,P[i].n);b.onclick=()=>{colocados.push(i);
+    if(colocados.length===8)confereOrdem();else desenhaOrdem()};return b}))}
+function confereOrdem(){
+  let ac=0;$('ordemBt').replaceChildren();
+  $('fila').replaceChildren(...colocados.map((i,k)=>{const ok=i===k;if(ok)ac++;return el('span',ok?'ok':'no',(k+1)+'. '+P[i].n)}));
+  pts+=ac*5+(ac===8?20:0);placar();N.som&&N.som(ac===8?'ok':'erro');desenhaCeu(null,true);
+  $('flash').textContent=ac===8?'✔ Perfeito! Dica: "Minha Velha Traga Meu Jantar: Sopa, Uva, Nozes" (Mercúrio, Vênus, Terra, Marte, Júpiter, Saturno, Urano, Netuno).':`${ac} de 8 no lugar certo. A ordem certa está no desenho.`;
+  setTimeout(()=>{$('flash').textContent='';rod<3?novaOrdem():fim('ordem')},ac===8?3500:4000)}
+$('bOrdem').onclick=()=>{base('ordem');novaOrdem()};
+
+// ---------- curiosidades
+let usados=new Set();
+function novaQuiz(){rod++;errou=false;placar();desenhaCeu(null,true);
+  let i,f;do{i=N.R(0,7);f=N.pick(P[i].fatos)}while(usados.has(f)||AMB.has(f));usados.add(f);alvo=i;
+  $('perg').textContent='Qual planeta? '+f;
+  const opc=new Set([i]);while(opc.size<4)opc.add(N.R(0,7));
+  $('ops').classList.remove('hide');
+  $('ops').replaceChildren(...N.shuf([...opc]).map(k=>{const b=el('button',null,P[k].n);b.onclick=()=>{if(b.disabled)return;
+    if(k===alvo){b.classList.add('certo');if(!errou)pts+=10;N.som&&N.som('ok');$('ops').querySelectorAll('button').forEach(x=>x.disabled=true);
+      setTimeout(()=>rod<RODADAS?novaQuiz():fim('quiz'),900)}
+    else{b.classList.add('errado');b.disabled=true;errou=true;N.som&&N.som('erro')}};return b}))}
+$('bQuiz').onclick=()=>{base('quiz');usados=new Set();novaQuiz()};
+
+// ---------- conhecer
+$('bVer').onclick=()=>{base('ver');$('rod').classList.add('hide');$('pts').classList.add('hide');$('perg').textContent='Toque num planeta para ler sobre ele';$('bSair').classList.remove('hide');
+  desenhaCeu(i=>{const p=P[i],f=$('ficha');f.classList.remove('hide');f.replaceChildren(el('h3',null,`${i+1}º — ${p.n}`),el('p',null,'Tipo: '+TIPO[p.tipo]),...p.fatos.map(t=>el('p',null,'• '+t)))},true)};
+$('bSair').onclick=()=>{recs();mostra('menu')};
+
+// ---------- fim
+function fim(k){const rec=N.recorde('sistema',k,pts);N.jogou&&N.jogou('sistema');
+  $('fPts').textContent=pts+' pontos';$('fTxt').textContent=(rec&&pts?'🏆 Novo recorde! ':'')+'Máximo: '+(k==='ordem'?180:80);recs();mostra('fim')}
+$('fDenovo').onclick=()=>$({achar:'bAchar',ordem:'bOrdem',quiz:'bQuiz'}[modo]).click();$('fMenu').onclick=()=>mostra('menu');
+window.__jogo={P,get alvo(){return alvo}};
+</script>
+</body>
+</html>
